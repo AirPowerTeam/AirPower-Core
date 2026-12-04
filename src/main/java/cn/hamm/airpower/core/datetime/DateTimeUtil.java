@@ -1,7 +1,6 @@
 package cn.hamm.airpower.core.datetime;
 
 import cn.hamm.airpower.core.exception.ServiceException;
-import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -21,7 +20,6 @@ import static cn.hamm.airpower.core.datetime.DateTimeFormatter.FULL_DATETIME;
  *
  * @author Hamm.cn
  */
-@Slf4j
 public class DateTimeUtil {
     /**
      * 一天 {@code 24} 小时

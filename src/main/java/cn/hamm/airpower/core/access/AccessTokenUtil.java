@@ -7,7 +7,6 @@ import cn.hamm.airpower.core.datetime.DateTimeUtil;
 import cn.hamm.airpower.core.exception.ServiceException;
 import lombok.Data;
 import lombok.experimental.Accessors;
-import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -28,7 +27,6 @@ import static java.nio.charset.StandardCharsets.UTF_8;
  *
  * @author Hamm.cn
  */
-@Slf4j
 public class AccessTokenUtil {
     /**
      * 令牌密钥最短长度

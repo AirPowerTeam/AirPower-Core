@@ -2,7 +2,6 @@ package cn.hamm.airpower.core.reflect;
 
 import cn.hamm.airpower.core.common.RootModel;
 import cn.hamm.airpower.core.exception.ServiceException;
-import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -18,7 +17,6 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * @author Hamm.cn
  */
-@Slf4j
 public class ReflectUtil {
     /**
      * {@code get}

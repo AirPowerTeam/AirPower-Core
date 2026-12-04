@@ -4,7 +4,6 @@ import cn.hamm.airpower.core.exception.ServiceException;
 import lombok.AccessLevel;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
@@ -27,7 +26,6 @@ import java.util.concurrent.Callable;
  *
  * @author Hamm.cn
  */
-@Slf4j
 @Accessors(chain = true)
 public class RsaUtil {
     /**

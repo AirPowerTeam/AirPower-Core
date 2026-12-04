@@ -1,8 +1,8 @@
 package cn.hamm.airpower.core;
 
-import cn.hamm.airpower.core.reflect.Description;
-import cn.hamm.airpower.core.exception.ServiceException;
 import cn.hamm.airpower.core.exception.IException;
+import cn.hamm.airpower.core.exception.ServiceException;
+import cn.hamm.airpower.core.reflect.Description;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -10,7 +10,6 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.Data;
 import lombok.experimental.Accessors;
-import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,7 +27,6 @@ import static com.fasterxml.jackson.databind.SerializationFeature.FAIL_ON_EMPTY_
  */
 @Data
 @Accessors(chain = true)
-@Slf4j
 public class Json {
     /**
      * 成功的代码
@@ -198,7 +196,7 @@ public class Json {
      * @return 目标类的实例
      */
     public static <T> T parse(String json, Class<T> clazz) {
-        if ("null".equalsIgnoreCase(json)){
+        if ("null".equalsIgnoreCase(json)) {
             throw new ServiceException("不是有效的 JSON 格式");
         }
         try {

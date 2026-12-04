@@ -1,8 +1,6 @@
 package cn.hamm.airpower.core.crypto;
 
 import cn.hamm.airpower.core.exception.ServiceException;
-import lombok.AccessLevel;
-import lombok.Setter;
 import lombok.experimental.Accessors;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -39,11 +37,6 @@ public class AesUtil {
      */
     private static final byte[] DEFAULT_IV = "0000000000000000".getBytes(UTF_8);
     /**
-     * 加密算法
-     */
-    @Setter(AccessLevel.NONE)
-    private String algorithm = "AES";
-    /**
      * 密钥
      */
     private byte[] key;
@@ -55,18 +48,6 @@ public class AesUtil {
      * 调用方拿到 iv 数组的引用后改一个字节，IV 就被静默换掉了</p>
      */
     private byte[] iv = DEFAULT_IV.clone();
-
-    /**
-     * 工作模式
-     */
-    @Setter(AccessLevel.NONE)
-    private String mode = "CBC";
-
-    /**
-     * 填充模式
-     */
-    @Setter
-    private String padding = "PKCS5Padding";
 
     /**
      * 禁止外部实例化
@@ -199,8 +180,11 @@ public class AesUtil {
             throw new ServiceException("偏移向量长度必须为 " + IV_LENGTH + " 字节，当前为 " + iv.length + " 字节");
         }
         try {
+            String algorithm = "AES";
             SecretKeySpec secretKeySpec = new SecretKeySpec(key, algorithm);
             IvParameterSpec ivParameterSpec = new IvParameterSpec(iv);
+            String mode = "CBC";
+            String padding = "PKCS5Padding";
             Cipher cipher = Cipher.getInstance(algorithm + "/" + mode + "/" + padding);
             cipher.init(type, secretKeySpec, ivParameterSpec);
             return cipher;
