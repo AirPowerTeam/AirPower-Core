@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 使用 2048 位密钥——这是 {@code setKeySize} 允许的最小长度，1024 已被拒绝。
  * </p>
  *
- * @author Hamm
+ * @author Hamm.cn
  */
 @DisplayName("RsaUtil RSA 加解密与签名工具类测试")
 class RsaUtilTest {

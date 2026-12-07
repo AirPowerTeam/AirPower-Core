@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 各类异常分支，以及 {@link AccessTokenUtil.VerifiedToken} 的取值方法。
  * </p>
  *
- * @author Hamm
+ * @author Hamm.cn
  */
 @DisplayName("AccessTokenUtil 身份令牌工具类测试")
 class AccessTokenUtilTest {

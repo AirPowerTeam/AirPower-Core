@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 密钥与偏移向量长度边界、非法 Base64、异常分支。
  * </p>
  *
- * @author Hamm
+ * @author Hamm.cn
  */
 @DisplayName("AesUtil AES 加解密工具类测试")
 class AesUtilTest {
