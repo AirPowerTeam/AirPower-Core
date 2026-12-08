@@ -32,10 +32,12 @@ public class AesUtil {
      * CBC 模式要求的 IV 长度（字节）
      */
     private static final int IV_LENGTH = 16;
+
     /**
      * 默认偏移向量
      */
     private static final byte[] DEFAULT_IV = "0000000000000000".getBytes(UTF_8);
+
     /**
      * 密钥
      */
@@ -43,9 +45,6 @@ public class AesUtil {
 
     /**
      * 偏移向量
-     * <p>刻意不生成 Lombok setter：{@code setKey} 做了 {@code clone()} 防调用方
-     * 事后篡改密钥，{@code setIv} 若直接存引用就会与 setKey 的保护不对称——
-     * 调用方拿到 iv 数组的引用后改一个字节，IV 就被静默换掉了</p>
      */
     private byte[] iv = DEFAULT_IV.clone();
 
