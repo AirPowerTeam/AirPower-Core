@@ -368,14 +368,14 @@ class AesUtilTest {
         }
 
         @Test
-        @DisplayName("偏移向量长度不是 16 字节时抛出 ServiceException")
+        @DisplayName("偏移向量长度不是 16 字节时抛出 ServiceException：消息含实际长度")
         void testInvalidIvLength() {
             AesUtil instance = AesUtil.create().setKey(KEY_128).setIv("12345678".getBytes(UTF_8));
             ServiceException exception = assertThrows(ServiceException.class,
                     () -> instance.encrypt("任意内容"),
                     "IV 长度非法时加密应抛出 ServiceException");
-            assertFalse(exception.getMessage() == null || exception.getMessage().isBlank(),
-                    "异常信息不应为空（JDK 底层异常信息会透传）");
+            assertEquals("偏移向量长度必须为 16 字节，当前为 8 字节", exception.getMessage(),
+                    "getCipher 会显式校验 IV 长度并带上实际值，实际为：" + exception.getMessage());
         }
 
         @Test
@@ -420,14 +420,14 @@ class AesUtilTest {
         }
 
         @Test
-        @DisplayName("decrypt 传入非法 Base64 抛出 ServiceException")
+        @DisplayName("decrypt 传入非法 Base64 抛出 ServiceException：解密内容不是合法的 Base64 字符串")
         void testDecryptIllegalBase64() {
             AesUtil instance = withKey(KEY_128);
             ServiceException exception = assertThrows(ServiceException.class,
                     () -> instance.decrypt("这不是Base64!!!"),
                     "非法 Base64 密文应抛出 ServiceException");
-            assertFalse(exception.getMessage() == null || exception.getMessage().isBlank(),
-                    "异常信息来自 JDK，不应为空");
+            assertEquals("解密内容不是合法的 Base64 字符串", exception.getMessage(),
+                    "源码将 Base64 解码异常统一包装为固定文案，实际为：" + exception.getMessage());
         }
 
         @Test

@@ -6,6 +6,7 @@ import cn.hamm.airpower.core.dictionary.Dictionary;
 import cn.hamm.airpower.core.dictionary.IDictionary;
 import cn.hamm.airpower.core.exception.ServiceException;
 import cn.hamm.airpower.core.fixture.ExportDemoModel;
+import cn.hamm.airpower.core.fixture.Gender;
 import cn.hamm.airpower.core.reflect.Description;
 import cn.hamm.airpower.core.reflect.ReflectUtil;
 import lombok.Data;
@@ -20,6 +21,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
@@ -31,9 +33,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * <p>本测试以<b>源码实际行为</b>为断言依据，刻意记录以下几处与注释/方法名不一致的行为：</p>
  * <ul>
  *     <li>{@code getCollectWithoutNull} 并不移除 null 元素，且只有 {@code Set.class} 会被特殊处理</li>
- *     <li>{@code getExportFieldList} 的排序注释写“从小到大”，实现却是 {@code Comparator.reversed()}（从大到小）</li>
- *     <li>{@code getCsvColumnValue} 内部吞掉所有异常，类型不匹配时静默回退为原值</li>
  * </ul>
+ *
+ * <p>空值与无法转换的列值统一输出 {@code -} 占位符，不再静默回退为原值。</p>
  *
  * @author Hamm.cn
  */
@@ -138,6 +140,52 @@ class ExportUtilTest {
          */
         @Export(value = Export.Type.TEXT, sort = 0)
         private String noDescription;
+    }
+
+    /**
+     * <h2>类型转换修复回归用模型</h2>
+     *
+     * <p>覆盖 Number 全子类、Date 类型、非法布尔值与数字字符串字典 key。</p>
+     */
+    @Data
+    @Accessors(chain = true)
+    @EqualsAndHashCode(callSuper = false)
+    static class ConversionModel extends RootModel {
+        /**
+         * 整数列
+         */
+        @Description("整数")
+        @Export(value = Export.Type.NUMBER, sort = 10)
+        private Integer integerValue;
+
+        /**
+         * 高精度数列
+         */
+        @Description("高精度数")
+        @Export(value = Export.Type.NUMBER, sort = 20)
+        private BigDecimal decimalValue;
+
+        /**
+         * 日期列
+         */
+        @Description("日期")
+        @Export(value = Export.Type.DATETIME, sort = 30)
+        private Date dateValue;
+
+        /**
+         * 布尔文本列
+         */
+        @Description("布尔文本")
+        @Export(value = Export.Type.BOOLEAN, sort = 40)
+        private String booleanText;
+
+        /**
+         * 字典文本列
+         */
+        @Description("字典文本")
+        @Dictionary(Gender.class)
+        @Export(value = Export.Type.DICTIONARY, sort = 50)
+        private String genderText;
     }
 
     /**
@@ -436,7 +484,7 @@ class ExportUtilTest {
         }
 
         @Test
-        @DisplayName("当前行为：按 sort 倒序排列（与注释的从小到大相反）")
+        @DisplayName("按 sort 倒序排列，sort 值大的列排在前面")
         void testSortOrder() {
             List<Field> fieldList = ExportUtil.getExportFieldList(ExportDemoModel.class);
 
@@ -637,7 +685,7 @@ class ExportUtilTest {
         }
 
         @Test
-        @DisplayName("当前缺陷：BOOLEAN 列为 null 时因强制类型转换异常被吞掉")
+        @DisplayName("BOOLEAN 列为 null 时直接输出占位符，不依赖强转异常")
         void testBooleanNullColumn() {
             Field field = ReflectUtil.getField("enabled", ExportDemoModel.class);
             assertNotNull(field, "反射应能获取到 enabled 字段");
@@ -645,7 +693,7 @@ class ExportUtilTest {
             List<String> valueList = ExportUtil.getCsvValueList(
                     List.of(new ExportDemoModel()), List.of(field));
 
-            assertEquals(List.of("-"), valueList, "null 值先被替换为横杠，强转 boolean 抛异常后被吞掉，最终仍输出横杠");
+            assertEquals(List.of("-"), valueList, "空值应直接落占位符，不再让横杠进入 BOOLEAN 转换");
         }
 
         @Test
@@ -662,14 +710,14 @@ class ExportUtilTest {
         }
 
         @Test
-        @DisplayName("当前缺陷：DATETIME 列值为 null 时解析异常被吞掉")
+        @DisplayName("DATETIME 列为 null 时直接输出占位符，不依赖解析异常")
         void testDateTimeNullColumn() {
             Field field = ReflectUtil.getField("createTime", ExportDemoModel.class);
             assertNotNull(field, "反射应能获取到 createTime 字段");
 
             List<String> valueList = ExportUtil.getCsvValueList(List.of(new ExportDemoModel()), List.of(field));
 
-            assertEquals(List.of("-"), valueList, "横杠无法被 Long.parseLong 解析，异常被吞后回退为原值横杠");
+            assertEquals(List.of("-"), valueList, "空值应直接落占位符，不再让横杠进入 DATETIME 转换");
         }
 
         @Test
@@ -703,14 +751,14 @@ class ExportUtilTest {
         }
 
         @Test
-        @DisplayName("当前缺陷：NUMBER 列为 null 时回退为横杠")
+        @DisplayName("NUMBER 列为 null 时直接输出占位符")
         void testNumberNullColumn() {
             Field field = ReflectUtil.getField("amount", ExportDemoModel.class);
             assertNotNull(field, "反射应能获取到 amount 字段");
 
             List<String> valueList = ExportUtil.getCsvValueList(List.of(new ExportDemoModel()), List.of(field));
 
-            assertEquals(List.of("-"), valueList, "null 值不会被任何 instanceof 命中，直接返回横杠");
+            assertEquals(List.of("-"), valueList, "空值应直接落占位符，不进入 NUMBER 转换");
         }
 
         @Test
@@ -731,7 +779,7 @@ class ExportUtilTest {
         }
 
         @Test
-        @DisplayName("当前缺陷：字典中不存在的值异常被吞掉后回退为原值")
+        @DisplayName("字典中不存在的值输出占位符而非原值")
         void testDictionaryNotExistValue() {
             Field field = ReflectUtil.getField("gender", ExportDemoModel.class);
             assertNotNull(field, "反射应能获取到 gender 字段");
@@ -739,18 +787,18 @@ class ExportUtilTest {
             List<String> valueList = ExportUtil.getCsvValueList(
                     List.of(new ExportDemoModel().setGender(99)), List.of(field));
 
-            assertEquals(List.of("99"), valueList, "字典查不到时 ServiceException 被吞掉，应回退为原始值");
+            assertEquals(List.of("-"), valueList, "字典查不到时应输出占位符，不能把无效值原样写进 CSV");
         }
 
         @Test
-        @DisplayName("当前缺陷：字典列为 null 时解析异常被吞掉")
+        @DisplayName("DICTIONARY 列为 null 时直接输出占位符")
         void testDictionaryNullColumn() {
             Field field = ReflectUtil.getField("gender", ExportDemoModel.class);
             assertNotNull(field, "反射应能获取到 gender 字段");
 
             List<String> valueList = ExportUtil.getCsvValueList(List.of(new ExportDemoModel()), List.of(field));
 
-            assertEquals(List.of("-"), valueList, "横杠无法被 Integer.parseInt 解析，异常被吞后回退为横杠");
+            assertEquals(List.of("-"), valueList, "空值应直接落占位符，不再让横杠进入 DICTIONARY 转换");
         }
 
         @Test
@@ -778,7 +826,7 @@ class ExportUtilTest {
         }
 
         @Test
-        @DisplayName("当前缺陷：DATETIME 列值非数字时解析异常被吞掉")
+        @DisplayName("DATETIME 列值非数字时输出占位符而非原值")
         void testDateTimeWithStringValue() {
             Field field = ReflectUtil.getField("datetimeAsString", BranchModel.class);
             assertNotNull(field, "反射应能获取到 datetimeAsString 字段");
@@ -786,7 +834,7 @@ class ExportUtilTest {
             List<String> valueList = ExportUtil.getCsvValueList(
                     List.of(new BranchModel().setDatetimeAsString("不是时间")), List.of(field));
 
-            assertEquals(List.of("不是时间"), valueList, "解析失败后异常被吞掉，应回退为原始值");
+            assertEquals(List.of("-"), valueList, "无法解析的时间值应输出占位符，不能原样写进 CSV");
         }
 
         @Test
@@ -970,8 +1018,8 @@ class ExportUtilTest {
                             .setNoDescription("无描述")),
                     BranchModel.class));
 
-            assertEquals("无字典注解,非数字,非时间戳,纯文本,noDescription\n1,123,不是时间,\t文本,\t无描述", csv,
-                    "辅助模型应按 sort 倒序输出，无 @Description 的列回退为字段名，各分支表现符合预期");
+            assertEquals("无字典注解,非数字,非时间戳,纯文本,noDescription\n1,123,-,\t文本,\t无描述", csv,
+                    "辅助模型应按 sort 倒序输出，无 @Description 的列回退为字段名，无效时间输出占位符");
         }
 
         @Test
@@ -984,6 +1032,60 @@ class ExportUtilTest {
                     List.of("dictionaryWithoutDictionary", "numberAsString", "datetimeAsString", "plainText", "noDescription"),
                     fieldList.stream().map(Field::getName).toList(),
                     "辅助模型应按 sort 从大到小排列");
+        }
+
+        @Test
+        @DisplayName("NUMBER 列支持 Integer 与 BigDecimal 等全部 Number 子类")
+        void numberSupportsAllNumberTypes() {
+            List<Field> fieldList = List.of(
+                    ReflectUtil.getField("integerValue", ConversionModel.class),
+                    ReflectUtil.getField("decimalValue", ConversionModel.class)
+            );
+
+            List<String> valueList = ExportUtil.getCsvValueList(
+                    List.of(new ConversionModel().setIntegerValue(42).setDecimalValue(new BigDecimal("1.2300"))),
+                    fieldList);
+
+            assertEquals(List.of("42,1.2300"), valueList,
+                    "Integer 与 BigDecimal 应按 toPlainString 输出纯数字文本");
+        }
+
+        @Test
+        @DisplayName("DATETIME 列支持 Date 类型")
+        void datetimeSupportsDate() {
+            Field field = ReflectUtil.getField("dateValue", ConversionModel.class);
+            assertNotNull(field, "反射应能获取到 dateValue 字段");
+
+            List<String> valueList = ExportUtil.getCsvValueList(
+                    List.of(new ConversionModel().setDateValue(new Date(CREATE_TIME))), List.of(field));
+
+            assertEquals(List.of("\t" + DateTimeUtil.format(CREATE_TIME)), valueList,
+                    "Date 类型应按毫秒时间戳格式化，并保留制表符前缀");
+        }
+
+        @Test
+        @DisplayName("BOOLEAN 列收到无法转换的值时输出占位符")
+        void booleanInvalidValueOutputsDash() {
+            Field field = ReflectUtil.getField("booleanText", ConversionModel.class);
+            assertNotNull(field, "反射应能获取到 booleanText 字段");
+
+            List<String> valueList = ExportUtil.getCsvValueList(
+                    List.of(new ConversionModel().setBooleanText("maybe")), List.of(field));
+
+            assertEquals(List.of("-"), valueList,
+                    "无法转换为布尔值时应输出占位符，不能把非法值原样写入 CSV");
+        }
+
+        @Test
+        @DisplayName("DICTIONARY 列支持数字字符串形式的 key")
+        void dictionarySupportsNumericString() {
+            Field field = ReflectUtil.getField("genderText", ConversionModel.class);
+            assertNotNull(field, "反射应能获取到 genderText 字段");
+
+            List<String> valueList = ExportUtil.getCsvValueList(
+                    List.of(new ConversionModel().setGenderText("1")), List.of(field));
+
+            assertEquals(List.of("男"), valueList, "字典列应接受数字字符串形式的 key");
         }
     }
 

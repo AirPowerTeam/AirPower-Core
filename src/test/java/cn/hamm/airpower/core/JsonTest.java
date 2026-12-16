@@ -1,10 +1,10 @@
 package cn.hamm.airpower.core;
 
+import cn.hamm.airpower.core.exception.IException;
 import cn.hamm.airpower.core.exception.ServiceException;
 import cn.hamm.airpower.core.fixture.DemoError;
 import cn.hamm.airpower.core.fixture.DemoModel;
 import cn.hamm.airpower.core.fixture.TimeModel;
-import cn.hamm.airpower.core.exception.IException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.Data;
 import org.junit.jupiter.api.DisplayName;
@@ -490,6 +490,20 @@ class JsonTest {
         }
 
         @Test
+        @DisplayName("parse(json, Class) 传入 null 类型时抛 ServiceException")
+        void parseNullClassThrowsServiceException() {
+            // clazz=null 时 ObjectMapper.readValue 的参数校验异常落在 catch(Exception) 里被统一包装
+            ServiceException exception = assertThrows(ServiceException.class,
+                    () -> Json.parse("{}", (Class<UserModel>) null),
+                    "clazz 为 null 时应抛 ServiceException，不能泄漏 Jackson 的原生参数校验异常");
+            assertAll("异常应为业务异常，且信息以「JSON 反序列化失败，」开头",
+                    () -> assertTrue(exception.getMessage().startsWith("JSON 反序列化失败，"),
+                            "反序列化失败异常信息应以「JSON 反序列化失败，」开头，实际为：" + exception.getMessage()),
+                    () -> assertEquals(Json.SERVICE_ERROR, exception.getCode(),
+                            "业务异常的错误码应为 500，实际为：" + exception.getCode()));
+        }
+
+        @Test
         @DisplayName("parse(json, TypeReference) 支持泛型反序列化")
         void parseWithTypeReference() {
             Map<String, Object> map = Json.parse("{\"a\":1,\"b\":\"x\"}", new TypeReference<Map<String, Object>>() {
@@ -509,6 +523,20 @@ class JsonTest {
             assertThrows(ServiceException.class,
                     () -> Json.parse("{oops}", new TypeReference<Map<String, Object>>() {
                     }), "TypeReference 方式遇到非法 JSON 同样应抛出 ServiceException");
+        }
+
+        @Test
+        @DisplayName("parse(json, TypeReference) 传入 null 类型时抛 ServiceException")
+        void parseWithNullTypeReferenceThrowsServiceException() {
+            // 与 Class 重载同构：typeReference=null 被 catch(Exception) 包成 ServiceException
+            ServiceException exception = assertThrows(ServiceException.class,
+                    () -> Json.parse("{}", (TypeReference<Map<String, Object>>) null),
+                    "typeReference 为 null 时应抛 ServiceException，不能泄漏 Jackson 的原生参数校验异常");
+            assertAll("异常应为业务异常，且信息以「JSON 反序列化失败，」开头",
+                    () -> assertTrue(exception.getMessage().startsWith("JSON 反序列化失败，"),
+                            "反序列化失败异常信息应以「JSON 反序列化失败，」开头，实际为：" + exception.getMessage()),
+                    () -> assertEquals(Json.SERVICE_ERROR, exception.getCode(),
+                            "业务异常的错误码应为 500，实际为：" + exception.getCode()));
         }
     }
 
@@ -554,6 +582,20 @@ class JsonTest {
             ServiceException exception = assertThrows(ServiceException.class,
                     () -> Json.parseList(null, DemoModel[].class),
                     "parseList(null, ...) 的 null 文本应被统一包装为 ServiceException，不能泄漏 IllegalArgumentException");
+            assertAll("异常应为业务异常，且信息以「JSON 反序列化失败，」开头",
+                    () -> assertTrue(exception.getMessage().startsWith("JSON 反序列化失败，"),
+                            "反序列化失败异常信息应以「JSON 反序列化失败，」开头，实际为：" + exception.getMessage()),
+                    () -> assertEquals(Json.SERVICE_ERROR, exception.getCode(),
+                            "业务异常的错误码应为 500，实际为：" + exception.getCode()));
+        }
+
+        @Test
+        @DisplayName("parseList 传入 null 数组类型时抛 ServiceException")
+        void parseListNullClassThrowsServiceException() {
+            // clazz=null 时 readValue 的参数校验异常同样被 catch(Exception) 包成 ServiceException
+            ServiceException exception = assertThrows(ServiceException.class,
+                    () -> Json.parseList("[]", (Class<DemoModel[]>) null),
+                    "clazz 为 null 时应抛 ServiceException，不能泄漏 Jackson 的原生参数校验异常");
             assertAll("异常应为业务异常，且信息以「JSON 反序列化失败，」开头",
                     () -> assertTrue(exception.getMessage().startsWith("JSON 反序列化失败，"),
                             "反序列化失败异常信息应以「JSON 反序列化失败，」开头，实际为：" + exception.getMessage()),

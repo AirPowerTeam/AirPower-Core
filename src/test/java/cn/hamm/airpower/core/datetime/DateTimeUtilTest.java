@@ -1011,4 +1011,105 @@ class DateTimeUtilTest {
                     "无参重载应返回今年 1 月 1 日零点");
         }
     }
+
+    /**
+     * 覆盖 null 入参分支：取值、加减、归零与格式化入口统一抛 {@link ServiceException}，
+     * 错误文案保持一致。
+     */
+    @Nested
+    @DisplayName("null 入参分支")
+    class NullArgumentTest {
+
+        @Test
+        @DisplayName("六个 Date 取值方法传 null 应抛业务异常")
+        void partGettersRejectNullDate() {
+            assertAll("Date 取值方法",
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.getYear(null), "getYear(null) 应抛业务异常").getMessage(),
+                            "getYear 的异常消息不符"),
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.getMonth(null), "getMonth(null) 应抛业务异常").getMessage(),
+                            "getMonth 的异常消息不符"),
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.getDay(null), "getDay(null) 应抛业务异常").getMessage(),
+                            "getDay 的异常消息不符"),
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.getHour(null), "getHour(null) 应抛业务异常").getMessage(),
+                            "getHour 的异常消息不符"),
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.getMinute(null), "getMinute(null) 应抛业务异常").getMessage(),
+                            "getMinute 的异常消息不符"),
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.getSecond(null), "getSecond(null) 应抛业务异常").getMessage(),
+                            "getSecond 的异常消息不符")
+            );
+        }
+
+        @Test
+        @DisplayName("八个日期加减方法传 null 应抛业务异常")
+        void addMethodsRejectNullDate() {
+            assertAll("日期加减方法",
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.addDays(null, 1), "addDays(null) 应抛业务异常").getMessage(),
+                            "addDays 的异常消息不符"),
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.addHours(null, 1), "addHours(null) 应抛业务异常").getMessage(),
+                            "addHours 的异常消息不符"),
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.addMilliseconds(null, 1), "addMilliseconds(null) 应抛业务异常").getMessage(),
+                            "addMilliseconds 的异常消息不符"),
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.addMinutes(null, 1), "addMinutes(null) 应抛业务异常").getMessage(),
+                            "addMinutes 的异常消息不符"),
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.addMonths(null, 1), "addMonths(null) 应抛业务异常").getMessage(),
+                            "addMonths 的异常消息不符"),
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.addSeconds(null, 1), "addSeconds(null) 应抛业务异常").getMessage(),
+                            "addSeconds 的异常消息不符"),
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.addWeeks(null, 1), "addWeeks(null) 应抛业务异常").getMessage(),
+                            "addWeeks 的异常消息不符"),
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.addYears(null, 1), "addYears(null) 应抛业务异常").getMessage(),
+                            "addYears 的异常消息不符")
+            );
+        }
+
+        @Test
+        @DisplayName("三个归零方法传 null 应抛业务异常")
+        void startOfMethodsRejectNullDate() {
+            assertAll("归零方法",
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.getStartOfDay(null), "getStartOfDay(null) 应抛业务异常").getMessage(),
+                            "getStartOfDay 的异常消息不符"),
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.getStartOfMonth(null), "getStartOfMonth(null) 应抛业务异常").getMessage(),
+                            "getStartOfMonth 的异常消息不符"),
+                    () -> assertEquals("日期不能为null", assertThrows(ServiceException.class,
+                                    () -> DateTimeUtil.getStartOfYear(null), "getStartOfYear(null) 应抛业务异常").getMessage(),
+                            "getStartOfYear 的异常消息不符")
+            );
+        }
+
+        @Test
+        @DisplayName("指定时区的格式化方法传 null 时区应抛业务异常")
+        void formatRejectsNullZone() {
+            ServiceException exception = assertThrows(ServiceException.class,
+                    () -> DateTimeUtil.format(FIXED_MILLI, "yyyy-MM-dd", null),
+                    "zone 为 null 时应抛业务异常");
+            assertEquals("时区不能为null", exception.getMessage(), "zone 为 null 的异常消息不符");
+        }
+
+        @Test
+        @DisplayName("指定时区格式化应按目标时区输出同一时刻")
+        void formatWithExplicitZone() {
+            String utc = DateTimeUtil.format(FIXED_MILLI, "yyyy-MM-dd HH:mm:ss", ZoneId.of("UTC"));
+            String shanghai = DateTimeUtil.format(FIXED_MILLI, "yyyy-MM-dd HH:mm:ss", TEST_ZONE);
+
+            assertEquals("2024-01-31 04:34:56", utc, "UTC 时区下的格式化结果不符");
+            assertEquals("2024-01-31 12:34:56", shanghai, "东八区下的格式化结果不符");
+            assertNotEquals(utc, shanghai, "同一时刻在不同时区应输出不同结果");
+        }
+    }
 }

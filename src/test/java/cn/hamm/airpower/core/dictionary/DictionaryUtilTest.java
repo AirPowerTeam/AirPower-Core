@@ -91,6 +91,21 @@ class DictionaryUtilTest {
     }
 
     /**
+     * <h2>实现了 IDictionary 但不是枚举的类型,用于验证字典类必须是枚举</h2>
+     */
+    static class NonEnumDictionary implements IDictionary {
+        @Override
+        public int getKey() {
+            return 1;
+        }
+
+        @Override
+        public String getLabel() {
+            return "非枚举字典";
+        }
+    }
+
+    /**
      * <h2>按 key 查字典</h2>
      */
     @Nested
@@ -409,6 +424,38 @@ class DictionaryUtilTest {
             );
             assertEquals("一", list.get(0).get("label"), "具体类方法引用 getLabel 应生成 label 键");
         }
+
+        @Test
+        @DisplayName("异常:取值函数抛异常时包装为 ServiceException 并保留原始异常为 cause")
+        void getDictionaryListWithThrowingLambda() {
+            RuntimeException original = new RuntimeException("取值失败");
+            IFunction<Gender, Object> throwing = item -> {
+                throw original;
+            };
+
+            ServiceException exception = assertThrows(
+                    ServiceException.class,
+                    () -> DictionaryUtil.getDictionaryList(Gender.class, throwing),
+                    "取值函数抛异常时源码会包装为 ServiceException，而不是让原始异常直接冒泡"
+            );
+            assertEquals("获取字典可选项失败, 取值失败", exception.getMessage(),
+                    "异常信息应为固定前缀拼接原始异常的 message");
+            assertSame(original, exception.getCause(),
+                    "原始异常必须进 cause，便于定位是哪一次取值失败");
+        }
+
+        @Test
+        @DisplayName("边界:方法表达式数组为 null 时抛 NullPointerException(当前行为/技术债)")
+        void getDictionaryListWithNullLambdas() {
+            // 当前行为：源码直接读取 lambdas.length 计算 HashMap 初始容量，未判空。
+            // 技术债：varargs 传 null 本应给出明确的业务异常提示，后续可考虑修正源码。
+            IFunction<Gender, Object>[] nullLambdas = null;
+            assertThrows(
+                    NullPointerException.class,
+                    () -> DictionaryUtil.getDictionaryList(Gender.class, nullLambdas),
+                    "当前实现未校验 lambdas 为 null，读取 length 时会抛 NullPointerException"
+            );
+        }
     }
 
     /**
@@ -436,6 +483,38 @@ class DictionaryUtilTest {
             IDictionary simple = DictionaryUtil.getDictionary(SimpleGender.class, 7);
             assertEquals(SimpleGender.SEVEN, simple, "Key=7 应命中 SimpleGender.SEVEN");
             assertEquals("柒", simple.getLabel(), "SimpleGender.SEVEN 的描述应为 柒");
+        }
+    }
+
+    /**
+     * <h2>非枚举类作为字典时的配置错误</h2>
+     */
+    @Nested
+    @DisplayName("非枚举类作为字典时应暴露配置错误")
+    class NonEnumDictionaryTest {
+
+        @Test
+        @DisplayName("异常:非枚举类按 Key 查字典时抛 ServiceException 并提示不是枚举")
+        void getDictionaryWithNonEnumClass() {
+            ServiceException exception = assertThrows(
+                    ServiceException.class,
+                    () -> DictionaryUtil.getDictionary(NonEnumDictionary.class, 1),
+                    "非枚举类即使实现了 IDictionary 也不是合法字典，应在 getEnumConstants 处抛 ServiceException"
+            );
+            assertEquals("字典类(" + NonEnumDictionary.class.getName() + ")不是枚举，无法作为字典使用",
+                    exception.getMessage(), "异常信息应使用类的全限定名说明不是枚举");
+        }
+
+        @Test
+        @DisplayName("异常:非枚举类获取可选项列表时抛 ServiceException 并提示不是枚举")
+        void getDictionaryListWithNonEnumClass() {
+            ServiceException exception = assertThrows(
+                    ServiceException.class,
+                    () -> DictionaryUtil.getDictionaryList(NonEnumDictionary.class),
+                    "非枚举类获取可选项列表时同样应在 getEnumConstants 处抛 ServiceException"
+            );
+            assertEquals("字典类(" + NonEnumDictionary.class.getName() + ")不是枚举，无法作为字典使用",
+                    exception.getMessage(), "异常信息应与按 Key 查字典时的提示一致");
         }
     }
 }

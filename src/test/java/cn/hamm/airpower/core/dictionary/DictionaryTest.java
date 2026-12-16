@@ -16,6 +16,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.Proxy;
 
 import static java.lang.annotation.ElementType.FIELD;
 import static java.lang.annotation.ElementType.METHOD;
@@ -148,6 +149,41 @@ class DictionaryTest {
             assertThrows(ServiceException.class, () -> validator.isValid(1, null),
                     "未 initialize 属于注解配置错误，必须原样抛出而不是返回 false");
             assertTrue(validator.isValid(null, null), "null 值仍视为通过，不依赖初始化");
+        }
+
+        @Test
+        @DisplayName("异常:value() 指向非 IDictionary 类时 initialize 抛 ServiceException")
+        void initializeWithNonDictionaryValue() {
+            // @Dictionary.value() 的编译期类型是 Class<? extends IDictionary>，
+            // 正常 Java 代码写不出非法取值；用动态代理模拟运行期拿到的非法注解配置
+            Dictionary invalid = (Dictionary) Proxy.newProxyInstance(
+                    Dictionary.class.getClassLoader(),
+                    new Class<?>[]{Dictionary.class},
+                    (proxy, method, args) -> {
+                        if ("value".equals(method.getName())) {
+                            return String.class;
+                        }
+                        if ("message".equals(method.getName())) {
+                            return "不允许的枚举字典值";
+                        }
+                        if ("groups".equals(method.getName()) || "payload".equals(method.getName())) {
+                            return new Class<?>[0];
+                        }
+                        if ("annotationType".equals(method.getName())) {
+                            return Dictionary.class;
+                        }
+                        return null;
+                    }
+            );
+            Dictionary.DictionaryValidator validator = new Dictionary.DictionaryValidator();
+
+            ServiceException exception = assertThrows(
+                    ServiceException.class,
+                    () -> validator.initialize(invalid),
+                    "value() 不是 IDictionary 实现类属于注解配置错误，initialize 应立即抛出"
+            );
+            assertEquals("@Dictionary 的 value() 必须是 IDictionary 的实现类，当前为 " + String.class.getName(),
+                    exception.getMessage(), "异常信息应包含非法字典类的全限定名");
         }
     }
 

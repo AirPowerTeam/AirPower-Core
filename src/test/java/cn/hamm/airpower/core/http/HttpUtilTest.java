@@ -591,6 +591,26 @@ class HttpUtilTest {
         }
 
         @Test
+        @DisplayName("create(proxy, timeout) 的非正超时同样抛 ServiceException（校验先于代理构建）")
+        void testInvalidTimeoutSecondWithProxyConfig() {
+            HttpUtil.ProxyConfig proxy = new HttpUtil.ProxyConfig();
+
+            ServiceException zero = assertThrows(ServiceException.class,
+                    () -> HttpUtil.create(proxy, 0),
+                    "带代理配置时超时 0 秒也应在构建 HttpClient 前被拦截");
+            assertEquals("超时时间必须大于0秒，当前为 0 秒", zero.getMessage(),
+                    "异常消息应带上具体的非法秒数，实际：" + zero.getMessage());
+            assertEquals(Json.SERVICE_ERROR, zero.getCode(), "应携带默认业务错误码 500");
+
+            ServiceException negative = assertThrows(ServiceException.class,
+                    () -> HttpUtil.create(new HttpUtil.ProxyConfig().setHost("127.0.0.1"), -1),
+                    "带代理配置时负超时同样应抛 ServiceException");
+            assertEquals("超时时间必须大于0秒，当前为 -1 秒", negative.getMessage(),
+                    "异常消息应带上具体的非法秒数，实际：" + negative.getMessage());
+            assertEquals(Json.SERVICE_ERROR, negative.getCode(), "应携带默认业务错误码 500");
+        }
+
+        @Test
         @DisplayName("body 为 null 时按空串处理，不泄漏空指针")
         void testNullBodyTreatedAsEmpty() {
             HttpResponse<String> response = HttpUtil.create().setUrl(baseUrl)

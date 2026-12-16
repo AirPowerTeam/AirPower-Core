@@ -122,13 +122,14 @@ public class FileUtil {
         double fileSize = size;
         // DecimalFormat 非线程安全，不能做成共享静态常量；用 ThreadLocal 复用
         DecimalFormat decimalFormat = SIZE_FORMAT.get();
-        for (String unit : UNITS) {
-            if (fileSize < FILE_SCALE) {
-                return decimalFormat.format(fileSize) + unit;
-            }
+        // 非负 long 最大约 9.22e18，EB 单位即可容纳，UNITS 尾部单位仅作未来扩展。
+        // 用下标控制并在最后一个单位处收口，避免留下永远不可达的异常分支。
+        int unitIndex = 0;
+        while (fileSize >= FILE_SCALE && unitIndex < UNITS.size() - 1) {
             fileSize /= FILE_SCALE;
+            unitIndex++;
         }
-        throw new ServiceException(String.format(UNKNOWN_FILE_SIZE, size));
+        return decimalFormat.format(fileSize) + UNITS.get(unitIndex);
     }
 
     /**

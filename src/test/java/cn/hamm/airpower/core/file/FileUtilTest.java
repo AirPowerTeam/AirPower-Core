@@ -88,6 +88,22 @@ class FileUtilTest {
         }
 
         @Test
+        @DisplayName("土耳其语环境下仍按 Locale.ROOT 转成小写")
+        void turkishLocale() {
+            // 必须在 finally 中恢复默认 Locale，避免污染同一 JVM 中其它测试
+            Locale previous = Locale.getDefault();
+            try {
+                Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+                assertEquals("txt", FileUtil.getExtension("a.TXT"),
+                        "源码固定使用 Locale.ROOT，土耳其语环境下 TXT 仍应转成 txt");
+                assertEquals("ini", FileUtil.getExtension("a.INI"),
+                        "土耳其语下大写 I 会被映射成无点 ı，Locale.ROOT 才能保证得到 ini");
+            } finally {
+                Locale.setDefault(previous);
+            }
+        }
+
+        @Test
         @DisplayName("多段后缀应取最后一段")
         void multipleDots() {
             assertEquals("c", FileUtil.getExtension("a.b.c"), "多点文件名应取最后一段");
@@ -203,6 +219,15 @@ class FileUtilTest {
                     "文件大小为 long 下限时应抛出业务异常");
             assertEquals("错误的文件大小: " + Long.MIN_VALUE, exception.getMessage(),
                     "异常信息应带上 long 下限的数值");
+        }
+
+        @Test
+        @DisplayName("long 上限按 EB 单位正常格式化")
+        void longMaxValue() {
+            // 非负 long 最大约 9.22e18，EB 单位即可容纳；源码已用下标收口，
+            // 不再保留对 long 入参永远不可达的异常分支
+            assertEquals("8.00EB", FileUtil.formatSize(Long.MAX_VALUE),
+                    "long 上限应落在 EB 单位输出 8.00EB");
         }
     }
 

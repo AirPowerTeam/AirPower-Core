@@ -548,4 +548,53 @@ class DesensitizeUtilTest {
                     "双参重载也必须判空");
         }
     }
+
+    /**
+     * 覆盖 IPv4 边界与 head/tail 整数溢出分支。
+     *
+     * <p>注意：源码只校验“四段、每段 1–3 位 ASCII 数字”，不校验 0–255 范围；
+     * 这里按实际行为断言并记录该约束。</p>
+     */
+    @Nested
+    @DisplayName("IPv4 与整数溢出边界")
+    class Ipv4BoundaryTest {
+
+        @Test
+        @DisplayName("段长超过三位时整串替换")
+        void segmentLongerThanThreeDigits() {
+            assertEquals("**********", DesensitizeUtil.desensitizeIpv4Address("1111.2.3.4"),
+                    "单段超过三位应视为非法并整串替换");
+        }
+
+        @Test
+        @DisplayName("多字符符号会放大中间两段的掩码长度")
+        void multiCharSymbolExpandsMask() {
+            assertEquals("192.######.######.1", DesensitizeUtil.desensitizeIpv4Address("192.168.1.1", "##"),
+                    "每段中间替换为 symbol+symbol+symbol，多字符符号会使输出变长");
+        }
+
+        @Test
+        @DisplayName("全数字但超出 0-255 的段仍被当作合法 IPv4")
+        void outOfRangeButAllDigitsIsAccepted() {
+            // 当前行为：999 超出 IPv4 段范围仍按合法格式脱敏（技术债）
+            assertEquals("999.***.***.999", DesensitizeUtil.desensitizeIpv4Address("999.999.999.999"),
+                    "源码只校验数字与段长，不校验数值范围");
+        }
+
+        @Test
+        @DisplayName("非法输入按未 strip 的原始长度生成掩码")
+        void invalidInputUsesOriginalLength() {
+            String input = "  9999.1.1.1  ";
+
+            assertEquals("*".repeat(input.length()), DesensitizeUtil.desensitizeIpv4Address(input),
+                    "strip 后判非法，但掩码长度取自未 strip 的原串");
+        }
+
+        @Test
+        @DisplayName("head 与 tail 整数溢出时整串替换而非抛越界异常")
+        void headTailIntegerOverflow() {
+            assertEquals("***", DesensitizeUtil.replace("abc", Integer.MAX_VALUE, Integer.MAX_VALUE, "*"),
+                    "(long) head + tail 比较应避免溢出后绕过边界判断");
+        }
+    }
 }

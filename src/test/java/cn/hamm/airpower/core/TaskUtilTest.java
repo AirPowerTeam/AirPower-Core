@@ -32,20 +32,6 @@ class TaskUtilTest {
      * 等待异步任务完成的超时时间（秒）
      */
     private static final long AWAIT_SECONDS = 10L;
-
-    @BeforeEach
-    @DisplayName("用例执行前清空 MDC，避免用例间互相污染")
-    void clearMdcBefore() {
-        MDC.clear();
-    }
-
-    @AfterEach
-    @DisplayName("用例执行后清理 MDC")
-    void clearMdcAfter() {
-        TraceUtil.resetTraceId();
-        MDC.clear();
-    }
-
     /**
      * 池与队列的总容量：最大线程数 + 有界队列长度，与 TaskUtil 的配置一致
      */
@@ -122,6 +108,19 @@ class TaskUtilTest {
         } catch (ServiceException e) {
             return true;
         }
+    }
+
+    @BeforeEach
+    @DisplayName("用例执行前清空 MDC，避免用例间互相污染")
+    void clearMdcBefore() {
+        MDC.clear();
+    }
+
+    @AfterEach
+    @DisplayName("用例执行后清理 MDC")
+    void clearMdcAfter() {
+        TraceUtil.resetTraceId();
+        MDC.clear();
     }
 
     @Nested

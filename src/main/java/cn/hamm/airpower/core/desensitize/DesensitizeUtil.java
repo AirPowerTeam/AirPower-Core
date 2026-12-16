@@ -56,7 +56,9 @@ public class DesensitizeUtil {
         if (!StringUtil.hasText(symbol)) {
             symbol = DEFAULT_SYMBOL;
         }
-        if (head < 0 || tail < 0 || head + tail >= text.length()) {
+        // 提升为 long 再相加：head、tail 同为 Integer.MAX_VALUE 时会溢出为负数，
+        // 绕过边界判断后 append(text, 0, head) 会抛越界异常
+        if (head < 0 || tail < 0 || (long) head + tail >= text.length()) {
             return symbol.repeat(text.length());
         }
         StringBuilder stringBuilder = new StringBuilder(text.length());

@@ -70,13 +70,14 @@ public class ReflectUtil {
         // 会把 getId 拼成 getİd，导不到方法、注解查找随之全部失效
         final String capitalized = fieldName.substring(0, 1).toUpperCase(Locale.ROOT) + fieldName.substring(1);
         List<String> names = new ArrayList<>(3);
-        names.add(GET + capitalized);
-        // 基本类型 boolean isHot → Lombok 生成 isHot()，也可能生成 getIsHot()
+        // 基本类型 boolean isHot 的 Lombok 原生 Getter 就是 isHot()，必须优先匹配；
+        // 否则 getter 上声明的注解（@Meta / @Export 等）会因首选名不存在而被漏读
         if (fieldName.length() > 2 && fieldName.startsWith(IS)) {
             final String tail = fieldName.substring(IS.length());
-            names.add(GET + tail.substring(0, 1).toUpperCase(Locale.ROOT) + tail.substring(1));
             names.add(fieldName);
+            names.add(GET + tail.substring(0, 1).toUpperCase(Locale.ROOT) + tail.substring(1));
         }
+        names.add(GET + capitalized);
         return names;
     }
 

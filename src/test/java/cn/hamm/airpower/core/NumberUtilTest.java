@@ -586,4 +586,46 @@ public class NumberUtilTest {
             assertEquals(0.5, NumberUtil.divide(1.0, 2.0), "正常除法不受影响");
         }
     }
+
+    /**
+     * 补齐 divide 的 scale 上界与 round 的无上界对比。
+     */
+    @Nested
+    @DisplayName("保留位数边界")
+    class ScaleBoundaryTest {
+
+        @Test
+        @DisplayName("divide 的 scale 超过 8 应抛业务异常")
+        void divideRejectsScaleAboveEight() {
+            ServiceException doubleError = assertThrows(ServiceException.class,
+                    () -> NumberUtil.divide(1.0, 3.0, 9), "double 重载的 scale=9 应被拒绝");
+            assertEquals("保留位数必须在 0 与 8 之间，9", doubleError.getMessage(),
+                    "double 重载的异常消息不符");
+
+            ServiceException longError = assertThrows(ServiceException.class,
+                    () -> NumberUtil.divide(1L, 3L, 100), "long 重载的 scale=100 应被拒绝");
+            assertEquals("保留位数必须在 0 与 8 之间，100", longError.getMessage(),
+                    "long 重载的异常消息不符");
+        }
+
+        @Test
+        @DisplayName("divide 的 scale 恰好为 8 时仍可正常计算")
+        void divideAcceptsScaleEight() {
+            assertEquals(0.33333333, NumberUtil.divide(1.0, 3.0, 8),
+                    "scale=8 是允许的上界");
+            assertEquals(0.33333333, NumberUtil.divide(1L, 3L, 8),
+                    "long 重载的 scale=8 也是允许的上界");
+        }
+
+        @Test
+        @DisplayName("round 不限制 scale 上界，与 divide 行为不同")
+        void roundHasNoScaleUpperBound() {
+            // 当前行为：round 只拦截负 scale，超大 scale 会生成对应位数的 BigDecimal（技术债）
+            BigDecimal result = NumberUtil.round(1.5, 100, RoundingMode.HALF_UP);
+
+            assertEquals(100, result.scale(), "round 未限制 scale 上界");
+            assertEquals(0, result.stripTrailingZeros().compareTo(new BigDecimal("1.5")),
+                    "补零不应改变数值大小");
+        }
+    }
 }

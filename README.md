@@ -19,22 +19,22 @@
 - [三、包结构总览](#三包结构总览)
 - [四、通用约定](#四通用约定)
 - [五、功能使用说明](#五功能使用说明)
-  - [5.1 统一响应与 JSON](#51-统一响应与-json)
-  - [5.2 业务异常与断言](#52-业务异常与断言)
-  - [5.3 参数校验](#53-参数校验)
-  - [5.4 数据模型：字段过滤、脱敏、只读](#54-数据模型字段过滤脱敏只读)
-  - [5.5 字典枚举](#55-字典枚举)
-  - [5.6 树结构](#56-树结构)
-  - [5.7 反射与描述注解](#57-反射与描述注解)
-  - [5.8 CSV 导出](#58-csv-导出)
-  - [5.9 AES 与 RSA 加解密](#59-aes-与-rsa-加解密)
-  - [5.10 AccessToken 令牌](#510-accesstoken-令牌)
-  - [5.11 HTTP 请求](#511-http-请求)
-  - [5.12 文件操作](#512-文件操作)
-  - [5.13 日期时间](#513-日期时间)
-  - [5.14 数字、随机、字符串](#514-数字随机字符串)
-  - [5.15 异步任务与链路追踪](#515-异步任务与链路追踪)
-  - [5.16 主机名](#516-主机名)
+    - [5.1 统一响应与 JSON](#51-统一响应与-json)
+    - [5.2 业务异常与断言](#52-业务异常与断言)
+    - [5.3 参数校验](#53-参数校验)
+    - [5.4 数据模型：字段过滤、脱敏、只读](#54-数据模型字段过滤脱敏只读)
+    - [5.5 字典枚举](#55-字典枚举)
+    - [5.6 树结构](#56-树结构)
+    - [5.7 反射与描述注解](#57-反射与描述注解)
+    - [5.8 CSV 导出](#58-csv-导出)
+    - [5.9 AES 与 RSA 加解密](#59-aes-与-rsa-加解密)
+    - [5.10 AccessToken 令牌](#510-accesstoken-令牌)
+    - [5.11 HTTP 请求](#511-http-请求)
+    - [5.12 文件操作](#512-文件操作)
+    - [5.13 日期时间](#513-日期时间)
+    - [5.14 数字、随机、字符串](#514-数字随机字符串)
+    - [5.15 异步任务与链路追踪](#515-异步任务与链路追踪)
+    - [5.16 主机名](#516-主机名)
 - [六、典型接入方式](#六典型接入方式)
 - [七、构建与测试](#七构建与测试)
 - [八、注意事项](#八注意事项)
@@ -45,15 +45,15 @@
 
 **AirPower-Core** 是 AirPower 系列的 Java 公共基础包，基于 **Java 17**，不依赖 Spring，提供一套可直接复用的通用能力：
 
-| 类别 | 能力 |
-| --- | --- |
-| Web 基础 | 统一响应体 `Json`、链路追踪 `TraceUtil`、业务异常 `ServiceException` |
+| 类别     | 能力                                                                   |
+|----------|------------------------------------------------------------------------|
+| Web 基础 | 统一响应体 `Json`、链路追踪 `TraceUtil`、业务异常 `ServiceException`   |
 | 数据校验 | Bean Validation 注解 `@Phone` / `@Dictionary`、`ValidateUtil` 谓词校验 |
-| 模型处理 | `RootModel` 的字段白名单、只读字段排除、自动脱敏 |
-| 数据结构 | 字典枚举 `IDictionary`、树结构 `TreeUtil` |
-| 导入导出 | 基于注解的 CSV 导出 `ExportUtil` |
-| 安全 | AES / RSA 加解密、HMAC AccessToken、常量时间比较 |
-| 基础设施 | HTTP 客户端、文件工具、时间/数字/随机/字符串工具、异步任务池 |
+| 模型处理 | `RootModel` 的字段白名单、只读字段排除、自动脱敏                       |
+| 数据结构 | 字典枚举 `IDictionary`、树结构 `TreeUtil`                              |
+| 导入导出 | 基于注解的 CSV 导出 `ExportUtil`                                       |
+| 安全     | AES / RSA 加解密、HMAC AccessToken、常量时间比较                       |
+| 基础设施 | HTTP 客户端、文件工具、时间/数字/随机/字符串工具、异步任务池           |
 
 仓库地址：GitHub / Gitee（见页首链接），Maven 坐标 `cn.hamm:airpower-core`。
 
@@ -73,33 +73,36 @@
 
 依赖说明：
 
-- 运行时自带：`jackson-databind`、`jackson-datatype-jsr310`、`jakarta.validation-api`、`hibernate-validator`、Jakarta EL、`slf4j-api`。
+- 运行时自带：`jackson-databind`、`jackson-datatype-jsr310`、`jakarta.validation-api`、`hibernate-validator`、Jakarta EL、
+  `slf4j-api`。
 - 编译期提供（provided，不会传递）：`lombok`、`jetbrains annotations`。使用本包注解式模型时，你的项目需自行引入 Lombok。
 - 日志只依赖 `slf4j-api`，**日志实现由使用方决定**（例如引入 `logback-classic`）。
 
 ## 三、包结构总览
 
-| 包 | 主要类 / 注解 | 用途 |
-| --- | --- | --- |
-| `cn.hamm.airpower.core` | `Json`、`StringUtil`、`NumberUtil`、`RandomUtil`、`TaskUtil`、`TraceUtil`、`HostUtil` | 响应封装与基础工具 |
-| `...core.common` | `RootModel`、`@Meta`、`@ReadOnly`、`IEntity`、`Constant` | 数据根模型与通用约定 |
-| `...core.access` | `AccessTokenUtil` | 令牌签发与校验 |
-| `...core.crypto` | `AesUtil`、`RsaUtil` | 对称 / 非对称加解密 |
-| `...core.datetime` | `DateTimeUtil`、`DateTimeFormatter` | 时间格式化与运算 |
-| `...core.desensitize` | `@Desensitize`、`DesensitizeType`、`DesensitizeUtil`、`@DesensitizeIgnore` | 数据脱敏 |
-| `...core.dictionary` | `IDictionary`、`DictionaryUtil`、`@Dictionary` | 字典枚举 |
-| `...core.exception` | `ServiceException`、`IException` | 业务异常与断言 |
-| `...core.export` | `ExportUtil`、`@Export`、`ExposeAll` | CSV 导出 |
-| `...core.file` | `FileUtil` | 文件读写、压缩、删除 |
-| `...core.http` | `HttpUtil`、`HttpConstant`、`HttpMethod` | HTTP 客户端与常量 |
-| `...core.reflect` | `ReflectUtil`、`@Description`、`IFunction` | 反射与描述注解 |
-| `...core.tree` | `ITree`、`TreeUtil` | 树结构构建 |
-| `...core.validate` | `ValidateUtil`、`@Phone`、`PatternConstant` | 校验工具与正则 |
+| 包                      | 主要类 / 注解                                                                         | 用途                 |
+|-------------------------|---------------------------------------------------------------------------------------|----------------------|
+| `cn.hamm.airpower.core` | `Json`、`StringUtil`、`NumberUtil`、`RandomUtil`、`TaskUtil`、`TraceUtil`、`HostUtil` | 响应封装与基础工具   |
+| `...core.common`        | `RootModel`、`@Meta`、`@ReadOnly`、`IEntity`、`Constant`                              | 数据根模型与通用约定 |
+| `...core.access`        | `AccessTokenUtil`                                                                     | 令牌签发与校验       |
+| `...core.crypto`        | `AesUtil`、`RsaUtil`                                                                  | 对称 / 非对称加解密  |
+| `...core.datetime`      | `DateTimeUtil`、`DateTimeFormatter`                                                   | 时间格式化与运算     |
+| `...core.desensitize`   | `@Desensitize`、`DesensitizeType`、`DesensitizeUtil`、`@DesensitizeIgnore`            | 数据脱敏             |
+| `...core.dictionary`    | `IDictionary`、`DictionaryUtil`、`@Dictionary`                                        | 字典枚举             |
+| `...core.exception`     | `ServiceException`、`IException`                                                      | 业务异常与断言       |
+| `...core.export`        | `ExportUtil`、`@Export`、`ExposeAll`                                                  | CSV 导出             |
+| `...core.file`          | `FileUtil`                                                                            | 文件读写、压缩、删除 |
+| `...core.http`          | `HttpUtil`、`HttpConstant`、`HttpMethod`                                              | HTTP 客户端与常量    |
+| `...core.reflect`       | `ReflectUtil`、`@Description`、`IFunction`                                            | 反射与描述注解       |
+| `...core.tree`          | `ITree`、`TreeUtil`                                                                   | 树结构构建           |
+| `...core.validate`      | `ValidateUtil`、`@Phone`、`PatternConstant`                                           | 校验工具与正则       |
 
 ## 四、通用约定
 
-1. **实例化方式**：纯工具类（`StringUtil`、`NumberUtil` 等）构造私有，全部走静态方法；需要保持状态的类（`Json`、`AesUtil`、`RsaUtil`、`HttpUtil`、`AccessTokenUtil`）统一用 `create()` 创建并支持链式调用。
-2. **异常约定**：参数非法、业务失败统一抛 `ServiceException`（默认错误码 `500`，令牌相关为 `401`）；`ValidateUtil.valid()` 抛的是 `jakarta.validation.ValidationException`，接入时需注意区分。
+1. **实例化方式**：纯工具类（`StringUtil`、`NumberUtil` 等）构造私有，全部走静态方法；需要保持状态的类（`Json`、`AesUtil`、
+   `RsaUtil`、`HttpUtil`、`AccessTokenUtil`）统一用 `create()` 创建并支持链式调用。
+2. **异常约定**：参数非法、业务失败统一抛 `ServiceException`（默认错误码 `500`，令牌相关为 `401`）；`ValidateUtil.valid()` 抛的是
+   `jakarta.validation.ValidationException`，接入时需注意区分。
 3. **时间约定**：未显式指定时区的方法一律使用 `ZoneId.systemDefault()`；JSON 中的时间统一输出 ISO-8601 字符串。
 4. **集合约定**：对外返回的结构化结果（树、导出字段列表等）多为不可修改视图，需要修改请自行拷贝。
 5. **字段白名单约定**：`RootModel.excludeNotMeta()` 采用 **fail-closed** 策略，字段及其 getter 上都没有 `@Meta` 一律清空。
@@ -110,18 +113,18 @@
 
 `Json` 是全局统一响应体，字段为 `code` / `message` / `data` / `traceId`。
 
-| 方法 | 说明 |
-| --- | --- |
-| `Json.success(String message)` | 成功响应，`code=200` |
-| `Json.data(Object data)` | 携带数据的成功响应，默认提示“获取成功” |
-| `Json.data(Object data, String message)` | 携带数据并自定义提示 |
-| `Json.error(String message)` | 错误响应，`code=500` |
-| `Json.error(String message, int code)` | 指定错误码 |
-| `Json.error(String message, int code, Object data)` | 指定错误码与错误数据 |
-| `Json.error(IException<?> error)` | 由错误枚举生成错误响应（取枚举的 code 与 message） |
-| `Json.error(IException<?> error, String message[, Object data])` | 覆盖错误文案 / 附加数据 |
-| `Json.show(int code, String message, Object data)` | 完全自定义三段内容 |
-| `Json.create()` | 新建一个默认响应对象，可用 Lombok setter 灵活赋值 |
+| 方法                                                             | 说明                                               |
+|------------------------------------------------------------------|----------------------------------------------------|
+| `Json.success(String message)`                                   | 成功响应，`code=200`                               |
+| `Json.data(Object data)`                                         | 携带数据的成功响应，默认提示“获取成功”             |
+| `Json.data(Object data, String message)`                         | 携带数据并自定义提示                               |
+| `Json.error(String message)`                                     | 错误响应，`code=500`                               |
+| `Json.error(String message, int code)`                           | 指定错误码                                         |
+| `Json.error(String message, int code, Object data)`              | 指定错误码与错误数据                               |
+| `Json.error(IException<?> error)`                                | 由错误枚举生成错误响应（取枚举的 code 与 message） |
+| `Json.error(IException<?> error, String message[, Object data])` | 覆盖错误文案 / 附加数据                            |
+| `Json.show(int code, String message, Object data)`               | 完全自定义三段内容                                 |
+| `Json.create()`                                                  | 新建一个默认响应对象，可用 Lombok setter 灵活赋值  |
 
 ```java
 return Json.data(user, "获取成功");
@@ -131,16 +134,17 @@ return Json.error(DemoError.NOT_FOUND);
 
 `Json` 同时封装了配置好的 `ObjectMapper`：
 
-| 方法 | 说明 |
-| --- | --- |
-| `Json.toString(Object obj)` | 序列化为 JSON 字符串 |
-| `Json.parse(String json, Class<T> clazz)` | 反序列化为指定类 |
-| `Json.parse(String json, TypeReference<T> ref)` | 反序列化为泛型类型，如 `new TypeReference<List<User>>() {}` |
-| `Json.parseList(String json, Class<? extends T[]> clazz)` | 反序列化为数组 |
-| `Json.parse2Map(String json)` | 反序列化为 `Map<String, Object>` |
-| `Json.parse2MapList(String json)` | 反序列化为 `List<Map<String, Object>>` |
+| 方法                                                      | 说明                                                        |
+|-----------------------------------------------------------|-------------------------------------------------------------|
+| `Json.toString(Object obj)`                               | 序列化为 JSON 字符串                                        |
+| `Json.parse(String json, Class<T> clazz)`                 | 反序列化为指定类                                            |
+| `Json.parse(String json, TypeReference<T> ref)`           | 反序列化为泛型类型，如 `new TypeReference<List<User>>() {}` |
+| `Json.parseList(String json, Class<? extends T[]> clazz)` | 反序列化为数组                                              |
+| `Json.parse2Map(String json)`                             | 反序列化为 `Map<String, Object>`                            |
+| `Json.parse2MapList(String json)`                         | 反序列化为 `List<Map<String, Object>>`                      |
 
-序列化配置：忽略未知属性、忽略 `null` 值、空 Bean 不报错、注册 `JavaTimeModule` 且时间输出为 ISO-8601（不是时间戳数字）。解析失败统一抛 `ServiceException`；注意字面量 `"null"` 会被判为非法 JSON。
+序列化配置：忽略未知属性、忽略 `null` 值、空 Bean 不报错、注册 `JavaTimeModule` 且时间输出为 ISO-8601（不是时间戳数字）。解析失败统一抛
+`ServiceException`；注意字面量 `"null"` 会被判为非法 JSON。
 
 ### 5.2 业务异常与断言
 
@@ -156,16 +160,16 @@ throw new ServiceException(DemoError.NOT_FOUND);             // 复用错误枚�
 
 `IException<T>` 让**错误枚举直接变成断言工具**，条件成立即抛 `ServiceException(this.code, message, data)`：
 
-| 方法 | 触发异常的条件 |
-| --- | --- |
-| `show()` / `show(msg)` / `show(msg, data)` | 无条件抛出 |
-| `when(boolean)` / `when(boolean, msg[, data])` | 条件为 `true` |
-| `whenNull(Object)` | 对象为 `null` |
-| `whenNotNull(Object)` | 对象不为 `null` |
-| `whenEmpty(Object)` | `null`、空白文本、空集合、空数组、空 `Optional` |
-| `whenEquals(a, b)` / `whenNotEquals(a, b)` | 两者相同 / 不同 |
-| `whenEqualsIgnoreCase` / `whenNotEqualsIgnoreCase` | 忽略大小写后相同 / 不同；任一为 `null` 直接抛 |
-| `get()` | 返回枚举自身，便于 `Supplier` 场景 |
+| 方法                                               | 触发异常的条件                                  |
+|----------------------------------------------------|-------------------------------------------------|
+| `show()` / `show(msg)` / `show(msg, data)`         | 无条件抛出                                      |
+| `when(boolean)` / `when(boolean, msg[, data])`     | 条件为 `true`                                   |
+| `whenNull(Object)`                                 | 对象为 `null`                                   |
+| `whenNotNull(Object)`                              | 对象不为 `null`                                 |
+| `whenEmpty(Object)`                                | `null`、空白文本、空集合、空数组、空 `Optional` |
+| `whenEquals(a, b)` / `whenNotEquals(a, b)`         | 两者相同 / 不同                                 |
+| `whenEqualsIgnoreCase` / `whenNotEqualsIgnoreCase` | 忽略大小写后相同 / 不同；任一为 `null` 直接抛   |
+| `get()`                                            | 返回枚举自身，便于 `Supplier` 场景              |
 
 ```java
 public enum DemoError implements IException<DemoError> {
@@ -214,17 +218,17 @@ private Integer gender;
 
 `isXxx(String)` 系列均返回 `boolean`：
 
-| 方法 | 含义 |
-| --- | --- |
-| `isNumber` / `isInteger` | 数字（可带负号、小数） / 整数 |
-| `isNaturalNumber` / `isNaturalInteger` | 自然数（含小数） / 自然整数 |
-| `isLetter` / `isLetterOrNumber` / `isOnlyNumberAndLetter` | 字母 / 字母或数字 / 纯字母数字 |
-| `isChinese` | 中文汉字 |
-| `isEmail` | 邮箱 |
-| `isMobilePhone` / `isTelPhone` | 手机号 / 座机号 |
-| `isNormalCode` | 普通编码字符（字母、数字、汉字及 `@ # % - _ + / \`） |
-| `isChina2Identity` | 18 位二代身份证号（含校验位算法） |
-| `validRegex(String value, Pattern pattern)` | 通用正则匹配，超长输入（>256 字符）直接判否 |
+| 方法                                                      | 含义                                                 |
+|-----------------------------------------------------------|------------------------------------------------------|
+| `isNumber` / `isInteger`                                  | 数字（可带负号、小数） / 整数                        |
+| `isNaturalNumber` / `isNaturalInteger`                    | 自然数（含小数） / 自然整数                          |
+| `isLetter` / `isLetterOrNumber` / `isOnlyNumberAndLetter` | 字母 / 字母或数字 / 纯字母数字                       |
+| `isChinese`                                               | 中文汉字                                             |
+| `isEmail`                                                 | 邮箱                                                 |
+| `isMobilePhone` / `isTelPhone`                            | 手机号 / 座机号                                      |
+| `isNormalCode`                                            | 普通编码字符（字母、数字、汉字及 `@ # % - _ + / \`） |
+| `isChina2Identity`                                        | 18 位二代身份证号（含校验位算法）                    |
+| `validRegex(String value, Pattern pattern)`               | 通用正则匹配，超长输入（>256 字符）直接判否          |
 
 #### 5.3.3 校验整个模型
 
@@ -245,11 +249,13 @@ try {
 
 验证器是延迟初始化并缓存的；热部署场景可调用 `ValidateUtil.close()` 释放底层 `ValidatorFactory`，下次调用会自动重建。
 
-`PatternConstant` 提供上述正则常量（`EMAIL`、`MOBILE_PHONE`、`TEL_PHONE`、`CHINESE`、`INTEGER` 等），可直接用于 `validRegex` 或自己的匹配逻辑。
+`PatternConstant` 提供上述正则常量（`EMAIL`、`MOBILE_PHONE`、`TEL_PHONE`、`CHINESE`、`INTEGER` 等），可直接用于 `validRegex`
+或自己的匹配逻辑。
 
 ### 5.4 数据模型：字段过滤、脱敏、只读
 
-业务模型继承 `RootModel` 后，即可在**控制器返回前**对对象做原地处理（会直接改写对象字段值，且递归处理嵌套模型、集合、Map 中的模型）。
+业务模型继承 `RootModel` 后，即可在**控制器返回前**对对象做原地处理（会直接改写对象字段值，且递归处理嵌套模型、集合、Map
+中的模型）。
 
 #### 5.4.1 字段白名单 `@Meta`
 
@@ -265,10 +271,10 @@ public class UserModel extends RootModel {
 }
 ```
 
-| 方法 | 说明 |
-| --- | --- |
-| `excludeNotMeta()` | 清空所有未标 `@Meta` 的字段（字段上找不到时会继续查 getter） |
-| `excludeNotMeta(List<Class<? extends RootModel>> whiteList)` | 白名单内的模型类保留其全部字段，不按 `@Meta` 过滤 |
+| 方法                                                                                              | 说明                                                                     |
+|---------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------|
+| `excludeNotMeta()`                                                                                | 清空所有未标 `@Meta` 的字段（字段上找不到时会继续查 getter）             |
+| `excludeNotMeta(List<Class<? extends RootModel>> whiteList)`                                      | 白名单内的模型类保留其全部字段，不按 `@Meta` 过滤                        |
 | `excludeNotMetaAndDesensitize(List<Class<? extends RootModel>> whiteList, boolean isDesensitize)` | 白名单类在过滤的同时按 `@Desensitize` 脱敏；白名单外的嵌套类只做字段过滤 |
 
 #### 5.4.2 只读字段 `@ReadOnly`
@@ -283,7 +289,9 @@ public class UserModel extends RootModel {
     private Date createTime;   // 前端传来的值会被清掉，防止覆盖服务端数据
 }
 
-user.excludeReadOnly();
+user.
+
+excludeReadOnly();
 ```
 
 #### 5.4.3 自动脱敏 `@Desensitize`
@@ -306,20 +314,21 @@ public class UserModel extends RootModel {
 
 `DesensitizeType` 内置类型及默认保留位数：
 
-| 类型 | 头 / 尾保留 | 说明 |
-| --- | --- | --- |
-| `TELEPHONE` | 运行时按号码长度取 4 / 4（短号 2 / 2），枚举下限 0 / 0 | 座机 |
-| `MOBILE` | 3 / 4 | 手机号 |
-| `ID_CARD` | 6 / 4 | 身份证 |
-| `BANK_CARD` | 4 / 4 | 银行卡 |
-| `CAR_NUMBER` | 2 / 1 | 车牌 |
-| `EMAIL` | 2 / 2 | 邮箱本地部分与域名各留 2 位 |
-| `CHINESE_NAME` | 1 / 1 | 中文名 |
-| `ADDRESS` | 3 / 0 | 地址只留前 3 位 |
-| `IP_V4` | — | 中间两段整体替换 |
-| `CUSTOM` | 0 / 0 | 完全由调用方 `head` / `tail` 决定 |
+| 类型           | 头 / 尾保留                                            | 说明                              |
+|----------------|--------------------------------------------------------|-----------------------------------|
+| `TELEPHONE`    | 运行时按号码长度取 4 / 4（短号 2 / 2），枚举下限 0 / 0 | 座机                              |
+| `MOBILE`       | 3 / 4                                                  | 手机号                            |
+| `ID_CARD`      | 6 / 4                                                  | 身份证                            |
+| `BANK_CARD`    | 4 / 4                                                  | 银行卡                            |
+| `CAR_NUMBER`   | 2 / 1                                                  | 车牌                              |
+| `EMAIL`        | 2 / 2                                                  | 邮箱本地部分与域名各留 2 位       |
+| `CHINESE_NAME` | 1 / 1                                                  | 中文名                            |
+| `ADDRESS`      | 3 / 0                                                  | 地址只留前 3 位                   |
+| `IP_V4`        | —                                                      | 中间两段整体替换                  |
+| `CUSTOM`       | 0 / 0                                                  | 完全由调用方 `head` / `tail` 决定 |
 
-`head` / `tail` 是**保留下限**，传更小的值也会被抬到该类型的默认位数，避免把敏感位暴露出来。`@Desensitize` 只对 `String` 字段生效，其它类型会保留原值并打印告警。
+`head` / `tail` 是**保留下限**，传更小的值也会被抬到该类型的默认位数，避免把敏感位暴露出来。`@Desensitize` 只对 `String`
+字段生效，其它类型会保留原值并打印告警。
 
 单独使用脱敏工具（无需继承 `RootModel`）：
 
@@ -330,7 +339,8 @@ DesensitizeUtil.replace("abcdef", 2, 2, "*");                             // ab*
 DesensitizeUtil.desensitizeIpv4Address("10.1.1.6");
 ```
 
-> `@DesensitizeIgnore`（标记方法不脱敏）与 `@ExposeAll`（标记接口整体暴露指定模型类）是供**上层控制器切面**读取的标记注解，Core 本身不处理它们。
+> `@DesensitizeIgnore`（标记方法不脱敏）与 `@ExposeAll`（标记接口整体暴露指定模型类）是供**上层控制器切面**读取的标记注解，Core
+> 本身不处理它们。
 
 ### 5.5 字典枚举
 
@@ -358,12 +368,12 @@ public enum Gender implements IDictionary {
 
 `DictionaryUtil` 常用方法：
 
-| 方法 | 说明 |
-| --- | --- |
-| `getDictionary(Class<D>, int key)` | 按 `key` 查字典项，找不到抛 `ServiceException`（data 中带可选列表） |
-| `getDictionary(Class<D>, Function<D,Object> extractor, Object value)` | 按任意属性查找 |
-| `getDictionaryList(Class<D>)` | 生成为前端准备的下拉列表：`[{key:1,label:"男"}, ...]` |
-| `getDictionaryList(Class<D>, IFunction<D,Object>... lambdas)` | 自定义输出字段，字段名由 Lambda 方法名首字母小写得到 |
+| 方法                                                                  | 说明                                                                |
+|-----------------------------------------------------------------------|---------------------------------------------------------------------|
+| `getDictionary(Class<D>, int key)`                                    | 按 `key` 查字典项，找不到抛 `ServiceException`（data 中带可选列表） |
+| `getDictionary(Class<D>, Function<D,Object> extractor, Object value)` | 按任意属性查找                                                      |
+| `getDictionaryList(Class<D>)`                                         | 生成为前端准备的下拉列表：`[{key:1,label:"男"}, ...]`               |
+| `getDictionaryList(Class<D>, IFunction<D,Object>... lambdas)`         | 自定义输出字段，字段名由 Lambda 方法名首字母小写得到                |
 
 ```java
 Gender gender = DictionaryUtil.getDictionary(Gender.class, 1);
@@ -394,13 +404,13 @@ public class Dept implements IEntity<Dept>, ITree<Dept> {
 }
 ```
 
-| 方法 | 说明 |
-| --- | --- |
-| `TreeUtil.buildTreeList(List<E> list)` | 由平铺列表构建树，返回不可修改列表 |
-| `TreeUtil.findByParentId(Long parentId, Function<Long,List<E>> loader)` | 查直接子节点，返回可修改副本 |
-| `TreeUtil.getChildrenIdList(long parentId, Function<Long,List<E>> loader)` | 收集所有**后代** ID（不含自身） |
+| 方法                                                                            | 说明                                  |
+|---------------------------------------------------------------------------------|---------------------------------------|
+| `TreeUtil.buildTreeList(List<E> list)`                                          | 由平铺列表构建树，返回不可修改列表    |
+| `TreeUtil.findByParentId(Long parentId, Function<Long,List<E>> loader)`         | 查直接子节点，返回可修改副本          |
+| `TreeUtil.getChildrenIdList(long parentId, Function<Long,List<E>> loader)`      | 收集所有**后代** ID（不含自身）       |
 | `TreeUtil.ensureNoChildrenBeforeDelete(long id, Function<Long,List<E>> loader)` | 存在直接子节点时抛 `ServiceException` |
-| `TreeUtil.ROOT_ID` | 根节点 ID，常量 `0L` |
+| `TreeUtil.ROOT_ID`                                                              | 根节点 ID，常量 `0L`                  |
 
 ```java
 List<Dept> tree = TreeUtil.buildTreeList(allDepts);               // parentId 为 null 或 0 视为根
@@ -416,19 +426,19 @@ TreeUtil.ensureNoChildrenBeforeDelete(1L, deptMapper::findByParentId);
 
 `ReflectUtil` 常用方法：
 
-| 方法 | 说明 |
-| --- | --- |
-| `getFieldList(Class<?>)` | 获取类及所有父类的字段列表（跳过 static / transient / synthetic），带缓存、不可修改 |
-| `getDeclaredFields(Class<?>)` | 获取当前类声明字段，带缓存 |
-| `getField(String name, Class<?>)` | 按名称递归查找字段 |
-| `getFieldValue(Object, Field)` / `setFieldValue(Object, Field, Object)` | 读写字段值；给基本类型设 `null` 会写成零值 |
-| `clearFieldValue(Object, Field)` | 清空字段值 |
-| `getAnnotation(Class<A>, Class<?> / Method / Field)` | 递归查找注解（含接口链与父类） |
-| `getDescription(Class<?> / Method / Field / Parameter)` | 取 `@Description` 文案 |
-| `getFieldGetter(Field)` / `candidateGetterNames(Field)` | Getter 名与候选名（兼容 `isXxx`） |
-| `getLambdaFunctionName(IFunction<?,?>)` | 从可序列化 Lambda 反查方法名 |
-| `newInstance(Class<T>)` | 通过无参构造创建 `RootModel` 实例 |
-| `isTheRootClass(Class<?>)` | 是否为 `Object` |
+| 方法                                                                    | 说明                                                                                |
+|-------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| `getFieldList(Class<?>)`                                                | 获取类及所有父类的字段列表（跳过 static / transient / synthetic），带缓存、不可修改 |
+| `getDeclaredFields(Class<?>)`                                           | 获取当前类声明字段，带缓存                                                          |
+| `getField(String name, Class<?>)`                                       | 按名称递归查找字段                                                                  |
+| `getFieldValue(Object, Field)` / `setFieldValue(Object, Field, Object)` | 读写字段值；给基本类型设 `null` 会写成零值                                          |
+| `clearFieldValue(Object, Field)`                                        | 清空字段值                                                                          |
+| `getAnnotation(Class<A>, Class<?> / Method / Field)`                    | 递归查找注解（含接口链与父类）                                                      |
+| `getDescription(Class<?> / Method / Field / Parameter)`                 | 取 `@Description` 文案                                                              |
+| `getFieldGetter(Field)` / `candidateGetterNames(Field)`                 | Getter 名与候选名（兼容 `isXxx`）                                                   |
+| `getLambdaFunctionName(IFunction<?,?>)`                                 | 从可序列化 Lambda 反查方法名                                                        |
+| `newInstance(Class<T>)`                                                 | 通过无参构造创建 `RootModel` 实例                                                   |
+| `isTheRootClass(Class<?>)`                                              | 是否为 `Object`                                                                     |
 
 `IFunction<T,R>` 是 Serializable 的 `Function`，供需要从 Lambda 反查方法名的场景使用（如字典列配置）。
 
@@ -459,7 +469,8 @@ public class UserExportModel extends RootModel {
 }
 ```
 
-`@Export` 属性：`value`（`TEXT` 默认 / `DATETIME` / `NUMBER` / `DICTIONARY` / `BOOLEAN`）、`sort`（**数值越大越靠前**）、`remove`（标记为移除）。
+`@Export` 属性：`value`（`TEXT` 默认 / `DATETIME` / `NUMBER` / `DICTIONARY` / `BOOLEAN`）、`sort`（**数值越大越靠前**）、
+`remove`（标记为移除）。
 
 导出方式：
 
@@ -473,9 +484,11 @@ try (OutputStream out = response.getOutputStream()) {
 }
 ```
 
-辅助方法：`getCsvHeaderList(fields)`、`getCsvValueList(list, fields)`、`getExportFieldList(clazz)`（按类缓存）、`getCollectWithoutNull(collection, fieldClass)`（过滤 `null` 并按声明类型返回 `Set` / `List`）。
+辅助方法：`getCsvHeaderList(fields)`、`getCsvValueList(list, fields)`、`getExportFieldList(clazz)`（按类缓存）、
+`getCollectWithoutNull(collection, fieldClass)`（过滤 `null` 并按声明类型返回 `Set` / `List`）。
 
-导出细节：内容带 UTF-8 BOM（Excel / WPS 打开中文不乱码）；表头取自 `@Description`；空值写 `-`；逗号、引号、换行会被替换；以 `= + - @` 开头的内容会加 `'` 前缀防公式注入；单列转换失败回退原始文本，不中断整表。
+导出细节：内容带 UTF-8 BOM（Excel / WPS 打开中文不乱码）；表头取自 `@Description`；空值写 `-`；逗号、引号、换行会被替换；以
+`= + - @` 开头的内容会加 `'` 前缀防公式注入；单列转换失败回退原始文本，不中断整表。
 
 ### 5.9 AES 与 RSA 加解密
 
@@ -491,7 +504,8 @@ String cipher = aes.encrypt("hello");
 String plain = aes.decrypt(cipher);
 ```
 
-默认 IV 为 `0000000000000000`，可用 `setIv(byte[])` 覆盖（必须 16 字节）。密钥非法、IV 非法、内容非 Base64 均抛 `ServiceException`。
+默认 IV 为 `0000000000000000`，可用 `setIv(byte[])` 覆盖（必须 16 字节）。密钥非法、IV 非法、内容非 Base64 均抛
+`ServiceException`。
 
 #### RSA
 
@@ -517,12 +531,15 @@ boolean ok = client.publicKeyVerifySignature("hello", sign);
 要点：
 
 - `setKeySize(int)` 不得小于 `2048`，默认 `2048`；密钥实际长度必须与配置一致，否则抛异常。
-- `setSignAlgorithm(String)` 仅允许 `SHA256withRSA`、`SHA384withRSA`、`SHA512withRSA`、`SHA3-256withRSA`、`SHA3-384withRSA`、`SHA3-512withRSA`。
-- 密钥字符串支持纯 Base64 或带 PEM 头尾的完整文本；静态工具还有 `convertPublicKeyToPem`、`convertPrivateKeyToPem`、`wrapBase64Text`。
+- `setSignAlgorithm(String)` 仅允许 `SHA256withRSA`、`SHA384withRSA`、`SHA512withRSA`、`SHA3-256withRSA`、`SHA3-384withRSA`、
+  `SHA3-512withRSA`。
+- 密钥字符串支持纯 Base64 或带 PEM 头尾的完整文本；静态工具还有 `convertPublicKeyToPem`、`convertPrivateKeyToPem`、
+  `wrapBase64Text`。
 
 ### 5.10 AccessToken 令牌
 
-自包含令牌，三段内容经 Base64URL 编码：`过期时间.签名(Base64URL).负载(Base64URL)`，签名算法 `HMAC-SHA-256`，**密钥至少 32 个字符**。
+自包含令牌，三段内容经 Base64URL 编码：`过期时间.签名(Base64URL).负载(Base64URL)`，签名算法 `HMAC-SHA-256`，**密钥至少 32
+个字符**。
 
 ```java
 String secret = "0123456789abcdef0123456789abcdef"; // ≥ 32 字符，建议放环境变量
@@ -539,7 +556,8 @@ Object role = verified.getPayload("role");   // "admin"
 Map<String, Object> all = verified.getPayloads();
 ```
 
-`addPayload` / `removePayload` 可增删任意负载，`build` 要求至少一个负载且必须设置过期时间；`verify` 校验签名（常量时间比较）、格式与过期时间，失败抛 `code=401` 的 `ServiceException`。
+`addPayload` / `removePayload` 可增删任意负载，`build` 要求至少一个负载且必须设置过期时间；`verify`
+校验签名（常量时间比较）、格式与过期时间，失败抛 `code=401` 的 `ServiceException`。
 
 ### 5.11 HTTP 请求
 
@@ -556,31 +574,33 @@ HttpResponse<String> response = HttpUtil.create()
 Json body = Json.parse(response.body(), Json.class);
 ```
 
-| 方法 | 说明 |
-| --- | --- |
-| `create()` / `create(int timeout)` | 使用共享客户端，无代理，默认超时 5 秒 |
-| `create(ProxyConfig)` / `create(ProxyConfig, int timeout)` | 使用独立客户端并走代理 |
-| `get()` / `post()` / `post(body)` / `put()` / `put(body)` / `patch()` / `patch(body)` / `delete()` | 发起对应请求；`get()` 仅在当前方法为 GET 时可用 |
-| `send()` | 按当前 `method` / `body` 直接发送 |
-| `setUrl` / `setBody` / `setMethod` / `setContentType` / `addHeader` / `addCookie` / `setTimeoutSecond` | 链式配置 |
+| 方法                                                                                                   | 说明                                            |
+|--------------------------------------------------------------------------------------------------------|-------------------------------------------------|
+| `create()` / `create(int timeout)`                                                                     | 使用共享客户端，无代理，默认超时 5 秒           |
+| `create(ProxyConfig)` / `create(ProxyConfig, int timeout)`                                             | 使用独立客户端并走代理                          |
+| `get()` / `post()` / `post(body)` / `put()` / `put(body)` / `patch()` / `patch(body)` / `delete()`     | 发起对应请求；`get()` 仅在当前方法为 GET 时可用 |
+| `send()`                                                                                               | 按当前 `method` / `body` 直接发送               |
+| `setUrl` / `setBody` / `setMethod` / `setContentType` / `addHeader` / `addCookie` / `setTimeoutSecond` | 链式配置                                        |
 
 `ProxyConfig` 默认 `127.0.0.1:1080`、`Proxy.Type.SOCKS`，可 `setHost` / `setPort` / `setType`。
 
-约定与限制：默认不跟随重定向；连接超时与请求超时都取 `timeoutSecond`；响应体上限 16 MB（超限中止读取并抛 `ServiceException`）；Cookie 名值含 `; , = CR LF` 会拒绝；`HttpConstant` 提供常用 Header、ContentType、GrantType、状态码与代理头常量，`HttpMethod` 为请求方法枚举。
+约定与限制：默认不跟随重定向；连接超时与请求超时都取 `timeoutSecond`；响应体上限 16 MB（超限中止读取并抛 `ServiceException`
+）；Cookie 名值含 `; , = CR LF` 会拒绝；`HttpConstant` 提供常用 Header、ContentType、GrantType、状态码与代理头常量，
+`HttpMethod` 为请求方法枚举。
 
 ### 5.12 文件操作
 
-| 方法 | 说明 |
-| --- | --- |
-| `getExtension(String fileName)` | 取小写后缀，无后缀返回 `""` |
-| `formatSize(long size)` | 格式化为 `1.50KB` 这类可读大小 |
-| `createDirectories(String path)` | 递归创建目录 |
-| `getTodayDirectory()` / `formatDirectory(String)` | 今日目录（`yyyyMMdd/`）/ 补尾部分隔符 |
-| `saveFile(dir, name, byte[] / String / InputStream, OpenOption...)` | 保存文件（InputStream 版本内部不关闭流） |
-| `assertSafeBaseDirectory(String)` | 校验目录非空、绝对、非根目录 |
-| `assertDeletableDirectory(target, base)` | 校验待删目录位于基准目录之内且不是基准目录本身 |
-| `deleteDirectory(String directory)` | 递归删除目录（**不可撤销**） |
-| `zip(String sourceDir, String zipFilePath)` | 压缩整个目录为 ZIP，抛 `IOException` |
+| 方法                                                                | 说明                                           |
+|---------------------------------------------------------------------|------------------------------------------------|
+| `getExtension(String fileName)`                                     | 取小写后缀，无后缀返回 `""`                    |
+| `formatSize(long size)`                                             | 格式化为 `1.50KB` 这类可读大小                 |
+| `createDirectories(String path)`                                    | 递归创建目录                                   |
+| `getTodayDirectory()` / `formatDirectory(String)`                   | 今日目录（`yyyyMMdd/`）/ 补尾部分隔符          |
+| `saveFile(dir, name, byte[] / String / InputStream, OpenOption...)` | 保存文件（InputStream 版本内部不关闭流）       |
+| `assertSafeBaseDirectory(String)`                                   | 校验目录非空、绝对、非根目录                   |
+| `assertDeletableDirectory(target, base)`                            | 校验待删目录位于基准目录之内且不是基准目录本身 |
+| `deleteDirectory(String directory)`                                 | 递归删除目录（**不可撤销**）                   |
+| `zip(String sourceDir, String zipFilePath)`                         | 压缩整个目录为 ZIP，抛 `IOException`           |
 
 ```java
 FileUtil.createDirectories("/data/export");
@@ -592,11 +612,13 @@ FileUtil.deleteDirectory(dir);
 FileUtil.zip("/data/export", "/data/export.zip"); // 输出不能位于源目录内部
 ```
 
-安全约束：保存目录必须是绝对且非根路径；文件名只允许 `[A-Za-z0-9._-]+` 且不含 `..`；目标路径不能是符号链接、必须仍在基准目录内。压缩会跳过符号链接、递归深度上限 200、累计输出上限 10 GB。
+安全约束：保存目录必须是绝对且非根路径；文件名只允许 `[A-Za-z0-9._-]+` 且不含 `..`；目标路径不能是符号链接、必须仍在基准目录内。压缩会跳过符号链接、递归深度上限
+200、累计输出上限 10 GB。
 
 ### 5.13 日期时间
 
-`DateTimeFormatter` 内置模板：`YEAR`、`MONTH`、`DAY`、`HOUR`、`MINUTE`、`SECOND`、`FULL_DATE`（`yyyy-MM-dd`）、`FULL_TIME`（`HH:mm:ss`）、`FULL_DATETIME`（`yyyy-MM-dd HH:mm:ss`）、`SHORT_DATETIME`（`MM-dd HH:mm`，不含年份）。
+`DateTimeFormatter` 内置模板：`YEAR`、`MONTH`、`DAY`、`HOUR`、`MINUTE`、`SECOND`、`FULL_DATE`（`yyyy-MM-dd`）、`FULL_TIME`（
+`HH:mm:ss`）、`FULL_DATETIME`（`yyyy-MM-dd HH:mm:ss`）、`SHORT_DATETIME`（`MM-dd HH:mm`，不含年份）。
 
 ```java
 DateTimeUtil.formatCurrent();                                          // 当前时间，默认模板
@@ -614,7 +636,9 @@ DateTimeUtil.getStartOfYear();        // 当年第一天
 DateTimeUtil.friendlyFormatSecond(seconds); // “刚刚” / “3天前” / “2小时后”
 ```
 
-字段读取方法：`getYear/getMonth/getDay/getHour/getMinute/getSecond(Date)` 与对应的 `getCurrentXxx()`，另有 `getLocalDateTime(long)`。`addXxx` 与 `getStartOfXxx` 均同时提供「指定 Date」和「当前时间」两个重载。模板非法、日期格式错误、时间为空等抛 `ServiceException`。
+字段读取方法：`getYear/getMonth/getDay/getHour/getMinute/getSecond(Date)` 与对应的 `getCurrentXxx()`，另有
+`getLocalDateTime(long)`。`addXxx` 与 `getStartOfXxx` 均同时提供「指定 Date」和「当前时间」两个重载。模板非法、日期格式错误、时间为空等抛
+`ServiceException`。
 
 模板枚举自身也支持：`DateTimeFormatter.FULL_DATE.format(millis)`、`formatCurrent()`。
 
@@ -674,7 +698,8 @@ boolean idle = TaskUtil.isIdle();                              // 是否无在�
 TaskUtil.shutdownAndAwait(10, TimeUnit.SECONDS);               // 关闭并等待排空
 ```
 
-任务会自动继承提交线程的 TraceID 并在结束后清理；任务内部异常只记录日志，不抛给调用方。队列满时**拒绝执行**并抛 `ServiceException("任务系统繁忙，请稍后重试")`，不会回退到调用线程占用 Web 请求资源。
+任务会自动继承提交线程的 TraceID 并在结束后清理；任务内部异常只记录日志，不抛给调用方。队列满时**拒绝执行**并抛
+`ServiceException("任务系统繁忙，请稍后重试")`，不会回退到调用线程占用 Web 请求资源。
 
 `TraceUtil` 把 TraceID 放在 SLF4J MDC（键 `X-Trace-ID`）：
 
@@ -689,7 +714,8 @@ TraceUtil.clearTraceId();       // 线程复用场景任务结束后清理
 
 ### 5.16 主机名
 
-`HostUtil.getHostName()` 获取主机名，结果缓存；解析顺序为 `InetAddress.getLocalHost()` → 系统属性 `hostname` → 环境变量 `COMPUTERNAME` / `HOSTNAME`，都失败返回 `null`（容器中常见）。
+`HostUtil.getHostName()` 获取主机名，结果缓存；解析顺序为 `InetAddress.getLocalHost()` → 系统属性 `hostname` → 环境变量
+`COMPUTERNAME` / `HOSTNAME`，都失败返回 `null`（容器中常见）。
 
 ## 六、典型接入方式
 
@@ -698,17 +724,29 @@ TraceUtil.clearTraceId();       // 线程复用场景任务结束后清理
 ```java
 // 1) 请求入口设置/清理 TraceID（Filter 或拦截器）
 TraceUtil.setTraceId(request.getHeader(HttpConstant.Header.TRACE_ID));
-try {
-    chain.doFilter(request, response);
-} finally {
-    TraceUtil.clearTraceId();
+        try{
+        chain.
+
+doFilter(request, response);
+}finally{
+        TraceUtil.
+
+clearTraceId();
 }
 
 // 2) 控制器返回前按模型处理输出
-user.excludeNotMeta();        // 只留 @Meta 字段
-user.excludeReadOnly();       // 清理只读字段
-user.desensitize();           // 按 @Desensitize 脱敏
-return Json.data(user);
+        user.
+
+excludeNotMeta();        // 只留 @Meta 字段
+user.
+
+excludeReadOnly();       // 清理只读字段
+user.
+
+desensitize();           // 按 @Desensitize 脱敏
+return Json.
+
+data(user);
 
 // 3) 全局异常处理统一转成 Json
 @ExceptionHandler(ServiceException.class)
@@ -735,11 +773,15 @@ mvn clean package   # 打包（同时生成 sources 与 javadoc jar）
 
 ## 八、注意事项
 
-1. **异常分类**：`ServiceException` 是本包的业务异常；`ValidateUtil.valid()` 抛 `ValidationException`；`FileUtil.zip()` 抛受检 `IOException`；`RsaUtil.getPrivateKey/getPublicKey` 声明 `throws Exception`，调用方需处理。
+1. **异常分类**：`ServiceException` 是本包的业务异常；`ValidateUtil.valid()` 抛 `ValidationException`；`FileUtil.zip()` 抛受检
+   `IOException`；`RsaUtil.getPrivateKey/getPublicKey` 声明 `throws Exception`，调用方需处理。
 2. **原地修改**：`RootModel` 的四个处理方法直接改写对象字段，如需保留原始数据请先拷贝。
-3. **元注解是“标记”**：`@Meta`、`@ReadOnly`、`@Desensitize` 由 Core 读取；`@ExposeAll`、`@DesensitizeIgnore` 由上层框架读取，单用 Core 不会生效。
-4. **密钥长度**：AccessToken 密钥至少 32 字符；AES 密钥必须 16/24/32 字节、IV 必须 16 字节；RSA 至少 2048 位且须与 `keySize` 配置一致。
-5. **文件安全**：`saveFile` / `deleteDirectory` 要求绝对路径且非根目录；文件名受白名单限制；`deleteDirectory` 递归删除不可撤销，务必先用 `assertDeletableDirectory` 限定范围。
+3. **元注解是“标记”**：`@Meta`、`@ReadOnly`、`@Desensitize` 由 Core 读取；`@ExposeAll`、`@DesensitizeIgnore` 由上层框架读取，单用
+   Core 不会生效。
+4. **密钥长度**：AccessToken 密钥至少 32 字符；AES 密钥必须 16/24/32 字节、IV 必须 16 字节；RSA 至少 2048 位且须与 `keySize`
+   配置一致。
+5. **文件安全**：`saveFile` / `deleteDirectory` 要求绝对路径且非根目录；文件名受白名单限制；`deleteDirectory` 递归删除不可撤销，务必先用
+   `assertDeletableDirectory` 限定范围。
 6. **时区**：未指定 `ZoneId` 的时间方法都使用系统默认时区，跨时区部署需显式传 `ZoneId`。
 7. **不可变返回**：`buildTreeList`、`getExportFieldList`、`getFieldList` 等返回不可修改集合，修改前请自行拷贝。
 8. **任务池**：`TaskUtil.shutdownAndAwait()` 会**永久关闭**共享池，仅适合应用停止或测试收尾阶段调用。

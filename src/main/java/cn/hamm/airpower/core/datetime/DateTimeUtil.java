@@ -170,6 +170,9 @@ public class DateTimeUtil {
      * @return 格式化后的时间
      */
     public static @NotNull String format(long milliSecond, String formatter, ZoneId zone) {
+        if (Objects.isNull(zone)) {
+            throw new ServiceException("时区不能为null");
+        }
         Instant instant = Instant.ofEpochMilli(milliSecond);
         ZonedDateTime beijingTime = instant.atZone(zone);
         return beijingTime.format(getFormatter(formatter));
@@ -425,6 +428,9 @@ public class DateTimeUtil {
      * @return 新日期
      */
     private static @NotNull Date add(Date date, int calendarField, int amount) {
+        if (Objects.isNull(date)) {
+            throw new ServiceException("日期不能为null");
+        }
         Calendar c = Calendar.getInstance();
         c.setTime(date);
         //noinspection MagicConstant
@@ -607,6 +613,9 @@ public class DateTimeUtil {
      * @return 新日期
      */
     public static @NotNull Date getStartOfDay(Date date) {
+        if (Objects.isNull(date)) {
+            throw new ServiceException("日期不能为null");
+        }
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         calendar.set(Calendar.HOUR_OF_DAY, 0);
@@ -632,6 +641,9 @@ public class DateTimeUtil {
      * @return 新日期
      */
     public static @NotNull Date getStartOfMonth(Date date) {
+        if (Objects.isNull(date)) {
+            throw new ServiceException("日期不能为null");
+        }
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         calendar.set(Calendar.DAY_OF_MONTH, 1);
@@ -658,6 +670,9 @@ public class DateTimeUtil {
      * @return 新日期
      */
     public static @NotNull Date getStartOfYear(Date date) {
+        if (Objects.isNull(date)) {
+            throw new ServiceException("日期不能为null");
+        }
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         calendar.set(Calendar.DAY_OF_YEAR, 1);

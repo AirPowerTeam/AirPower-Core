@@ -354,58 +354,112 @@ public class ExportUtil {
      * @param model 数据
      * @param field 字段
      * @return 处理后的值
-     * @apiNote 空值统一写成 {@code -} 占位；按 {@link Export.Type} 转换失败时
-     * 回退为原始文本并告警，一列坏数据不会让整次导出失败
+     * @apiNote 空值统一写成 {@code -} 占位且不进入类型转换；按 {@link Export.Type}
+     * 转换失败时同样输出占位符并告警——既不把无法转换的脏数据原样写进 CSV，
+     * 也不让一列坏数据中断整次导出
      */
     private static <M extends RootModel> @NotNull Object getCsvColumnValue(@NotNull M model, @NotNull Field field) {
         Object value = ReflectUtil.getFieldValue(model, field);
         if (Objects.isNull(value) || !StringUtil.hasText(value.toString())) {
-            // 空值占位符由本工具生成，仍需按列类型走一遍转换以保持既有输出格式
-            value = EMPTY_VALUE_PLACEHOLDER;
+            // 空值直接落占位符，不再让 "-" 进入类型转换靠异常兜底。
+            // TEXT 列保持与其它文本值一致的制表符缩进，避免空值列格式跳变
+            Export export = ReflectUtil.getAnnotation(Export.class, field);
+            if (Objects.nonNull(export) && export.value() == Export.Type.TEXT) {
+                return INDENT + EMPTY_VALUE_PLACEHOLDER;
+            }
+            return EMPTY_VALUE_PLACEHOLDER;
         }
-        // 空值占位符由本工具生成，不需要公式注入防护
-        boolean isPlaceholder = EMPTY_VALUE_PLACEHOLDER.equals(value);
-        // 原始文本先做分隔符替换与公式防护，再进入类型转换
-        String text = isPlaceholder ? (String) value : guardFormula(escapeCell(value.toString()));
+        // 非空文本先做分隔符替换与公式注入防护
+        String text = guardFormula(escapeCell(value.toString()));
         try {
             Export export = ReflectUtil.getAnnotation(Export.class, field);
             if (Objects.isNull(export)) {
                 return text;
             }
             return switch (export.value()) {
-                case DATETIME -> INDENT + DateTimeUtil.format(Long.parseLong(text));
+                case DATETIME -> INDENT + DateTimeUtil.format(toEpochMilli(value));
                 case TEXT -> INDENT + text;
-                case BOOLEAN -> (boolean) value ? "是" : "否";
+                case BOOLEAN -> toBoolean(value) ? "是" : "否";
                 case DICTIONARY -> {
                     Dictionary dictionary = ReflectUtil.getAnnotation(Dictionary.class, field);
                     if (Objects.isNull(dictionary)) {
                         yield text;
-                    } else {
-                        IDictionary dict = DictionaryUtil.getDictionary(
-                                dictionary.value(), Integer.parseInt(text)
-                        );
-                        // IDictionary.getLabel() 没有非空约定，业务枚举漏填 label 就会返回 null。
-                        // 之前直接 yield 会让调用方 toString() 时 NPE，整个导出失败
-                        yield Objects.toString(dict.getLabel(), text);
                     }
+                    IDictionary dict = DictionaryUtil.getDictionary(dictionary.value(), toInteger(value));
+                    // IDictionary.getLabel() 没有非空约定，业务枚举漏填 label 时回退原始文本
+                    yield Objects.toString(dict.getLabel(), text);
                 }
-                case NUMBER -> {
-                    if (value instanceof Double doubleValue) {
-                        yield BigDecimal.valueOf(doubleValue).toPlainString();
-                    }
-                    if (value instanceof Float floatValue) {
-                        yield BigDecimal.valueOf(floatValue).toPlainString();
-                    }
-                    if (value instanceof Long longValue) {
-                        yield BigDecimal.valueOf(longValue).toPlainString();
-                    }
-                    yield text;
-                }
+                case NUMBER -> toNumberText(value, text);
             };
         } catch (Exception e) {
-            log.warn("导出列({})的数据处理失败，已回退为原始值, {}", field.getName(), e.getMessage());
-            return text;
+            log.warn("导出列({})的数据处理失败，已输出空值占位符, {}", field.getName(), e.getMessage());
+            return EMPTY_VALUE_PLACEHOLDER;
         }
+    }
+
+    /**
+     * 把导出列的值转换为毫秒时间戳
+     *
+     * @param value 原始值
+     * @return 毫秒时间戳
+     */
+    private static long toEpochMilli(@NotNull Object value) {
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+        if (value instanceof Date date) {
+            return date.getTime();
+        }
+        return Long.parseLong(value.toString().trim());
+    }
+
+    /**
+     * 把导出列的值转换为布尔值
+     *
+     * @param value 原始值
+     * @return 布尔值
+     */
+    private static boolean toBoolean(@NotNull Object value) {
+        if (value instanceof Boolean bool) {
+            return bool;
+        }
+        String text = value.toString().trim();
+        if (Boolean.TRUE.toString().equalsIgnoreCase(text)) {
+            return true;
+        }
+        if (Boolean.FALSE.toString().equalsIgnoreCase(text)) {
+            return false;
+        }
+        throw new IllegalArgumentException("无法转换为布尔值: " + value);
+    }
+
+    /**
+     * 把导出列的值转换为字典 key
+     *
+     * @param value 原始值
+     * @return 字典 key
+     */
+    private static int toInteger(@NotNull Object value) {
+        if (value instanceof Number number) {
+            return number.intValue();
+        }
+        return Integer.parseInt(value.toString().trim());
+    }
+
+    /**
+     * 把导出列的值转换为纯数字文本
+     *
+     * @param value    原始值
+     * @param fallback 非数字类型的回退文本
+     * @return 数字文本
+     */
+    private static @NotNull String toNumberText(@NotNull Object value, @NotNull String fallback) {
+        if (value instanceof Number number) {
+            // 覆盖 Integer / Short / Byte / BigDecimal 等全部 Number 子类，
+            // 不再只认 Double / Float / Long
+            return new BigDecimal(number.toString()).toPlainString();
+        }
+        return fallback;
     }
 
     /**

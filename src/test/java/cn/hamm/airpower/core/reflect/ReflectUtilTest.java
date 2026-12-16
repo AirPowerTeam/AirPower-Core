@@ -250,6 +250,63 @@ class ReflectUtilTest {
     }
 
     /**
+     * 含基本类型 boolean isXxx 字段的容器，模拟 Lombok 生成的 isHot() 命名
+     */
+    static class BooleanFieldHolder {
+        /**
+         * 热门标记，Lombok 对基本类型 boolean 会生成 isHot()
+         */
+        private boolean isHot;
+
+        /**
+         * 读取热门标记
+         *
+         * @return 是否为热门
+         */
+        public boolean isHot() {
+            return isHot;
+        }
+    }
+
+    /**
+     * 含八种基本类型字段的容器，用于验证 clearFieldValue 的零值填充
+     */
+    static class PrimitiveFieldHolder {
+        /**
+         * 布尔字段
+         */
+        private boolean booleanField;
+        /**
+         * 字符字段
+         */
+        private char charField;
+        /**
+         * 字节字段
+         */
+        private byte byteField;
+        /**
+         * 短整数字段
+         */
+        private short shortField;
+        /**
+         * 整数字段
+         */
+        private int intField;
+        /**
+         * 长整数字段
+         */
+        private long longField;
+        /**
+         * 单精度浮点字段
+         */
+        private float floatField;
+        /**
+         * 双精度浮点字段
+         */
+        private double doubleField;
+    }
+
+    /**
      * 内部类：编译器会生成 {@code this$0} 合成字段
      */
     class InnerHolder {
@@ -297,6 +354,35 @@ class ReflectUtilTest {
             Field field = FieldHolder.class.getDeclaredField("hidden");
             String getter = ReflectUtil.getFieldGetter(field);
             assertNotNull(FieldHolder.class.getMethod(getter), "推导出的 Getter 名应能对应到真实方法");
+        }
+
+        @Test
+        @DisplayName("boolean isXxx 字段优先返回 Lombok 实际生成的 isHot")
+        void booleanIsPrefixedFieldName() throws NoSuchFieldException {
+            Field field = BooleanFieldHolder.class.getDeclaredField("isHot");
+            assertEquals("isHot", ReflectUtil.getFieldGetter(field),
+                    "基本类型 boolean isHot 的原生 Getter 是 isHot()，应优先匹配");
+        }
+    }
+
+    @Nested
+    @DisplayName("candidateGetterNames 推导候选 Getter 名")
+    class CandidateGetterNamesTest {
+
+        @Test
+        @DisplayName("is 开头的布尔字段以 isXxx 为首选，同时保留 getXxx 与 getIsXxx 候选")
+        void booleanIsPrefixedFieldHasThreeCandidates() throws NoSuchFieldException {
+            Field field = BooleanFieldHolder.class.getDeclaredField("isHot");
+            assertEquals(List.of("isHot", "getHot", "getIsHot"), ReflectUtil.candidateGetterNames(field),
+                    "isHot 应依次生成 isHot（Lombok）、getHot（JavaBeans）、getIsHot（普通字段规则）");
+        }
+
+        @Test
+        @DisplayName("普通字段只有一个候选名")
+        void normalFieldHasSingleCandidate() throws NoSuchFieldException {
+            Field field = FieldHolder.class.getDeclaredField("mutable");
+            assertEquals(List.of("getMutable"), ReflectUtil.candidateGetterNames(field),
+                    "非 is 开头的字段不应生成额外的候选名");
         }
     }
 
@@ -389,6 +475,34 @@ class ReflectUtilTest {
             ReflectUtil.setFieldValue(holder, field, "值");
             ReflectUtil.clearFieldValue(holder, field);
             assertNull(ReflectUtil.getFieldValue(holder, field), "clearFieldValue 后字段值应为 null");
+        }
+
+        @Test
+        @DisplayName("clearFieldValue 将八种基本类型字段清成各自零值")
+        void clearPrimitiveFields() throws NoSuchFieldException {
+            PrimitiveFieldHolder holder = new PrimitiveFieldHolder();
+            holder.booleanField = true;
+            holder.charField = 'A';
+            holder.byteField = 1;
+            holder.shortField = 2;
+            holder.intField = 3;
+            holder.longField = 4L;
+            holder.floatField = 5.5F;
+            holder.doubleField = 6.6D;
+
+            for (String name : List.of("booleanField", "charField", "byteField", "shortField",
+                    "intField", "longField", "floatField", "doubleField")) {
+                ReflectUtil.clearFieldValue(holder, PrimitiveFieldHolder.class.getDeclaredField(name));
+            }
+
+            assertFalse(holder.booleanField, "boolean 清零后应为 false");
+            assertEquals('\0', holder.charField, "char 清零后应为 '\\0'");
+            assertEquals((byte) 0, holder.byteField, "byte 清零后应为 0");
+            assertEquals((short) 0, holder.shortField, "short 清零后应为 0");
+            assertEquals(0, holder.intField, "int 清零后应为 0");
+            assertEquals(0L, holder.longField, "long 清零后应为 0");
+            assertEquals(0.0F, holder.floatField, "float 清零后应为 0.0F");
+            assertEquals(0.0D, holder.doubleField, "double 清零后应为 0.0D");
         }
 
         @Test

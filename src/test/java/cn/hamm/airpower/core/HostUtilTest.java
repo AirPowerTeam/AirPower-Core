@@ -85,4 +85,62 @@ class HostUtilTest {
             assertNotNull(new HostUtil(), "HostUtil 当前使用编译器生成的默认公有构造器");
         }
     }
+
+    /**
+     * 补齐此前未覆盖的私有判定与 null 缓存分支。
+     */
+    @Nested
+    @DisplayName("内部判定与缓存边界")
+    class InternalBoundaryTest {
+
+        @Test
+        @DisplayName("isValidHostname 只判断 trim 后非空，不改写原串")
+        void isValidHostnameChecksTrimmedValue() throws Exception {
+            java.lang.reflect.Method method =
+                    HostUtil.class.getDeclaredMethod("isValidHostname", String.class);
+            method.setAccessible(true);
+
+            assertAll("主机名有效性判定",
+                    () -> assertEquals(false, method.invoke(null, new Object[]{null}),
+                            "null 不是有效主机名"),
+                    () -> assertEquals(false, method.invoke(null, ""),
+                            "空串不是有效主机名"),
+                    () -> assertEquals(false, method.invoke(null, "   "),
+                            "纯空白不是有效主机名"),
+                    () -> assertEquals(true, method.invoke(null, "  host  "),
+                            "前后带空格但非空白的串当前判定为有效")
+            );
+        }
+
+        @Test
+        @DisplayName("null 解析结果也会被缓存，不会重新走降级链")
+        void nullResultIsCached() throws Exception {
+            java.lang.reflect.Field cachedField = HostUtil.class.getDeclaredField("cachedHostName");
+            java.lang.reflect.Field resolvedField = HostUtil.class.getDeclaredField("hostNameResolved");
+            cachedField.setAccessible(true);
+            resolvedField.setAccessible(true);
+
+            Object originalCached = cachedField.get(null);
+            boolean originalResolved = resolvedField.getBoolean(null);
+            String originalProperty = System.getProperty("hostname");
+            try {
+                cachedField.set(null, null);
+                resolvedField.set(null, true);
+                System.setProperty("hostname", "should-not-be-used");
+
+                assertAll("缓存 null 的契约",
+                        () -> assertNull(HostUtil.getHostName(), "已缓存 null 时应直接返回 null"),
+                        () -> assertNull(HostUtil.getHostName(), "即使系统属性已有值也不应重新解析")
+                );
+            } finally {
+                cachedField.set(null, originalCached);
+                resolvedField.set(null, originalResolved);
+                if (originalProperty == null) {
+                    System.clearProperty("hostname");
+                } else {
+                    System.setProperty("hostname", originalProperty);
+                }
+            }
+        }
+    }
 }

@@ -6,9 +6,9 @@ import java.util.function.Function;
 /**
  * <h2>带序列化的 {@code Function}</h2>
  *
- * @author Hamm.cn
  * @param <T> 入参类型
  * @param <R> 返回类型
+ * @author Hamm.cn
  * @apiNote 必须可序列化，{@code ReflectUtil.getLambdaFunctionName} 依赖 Lambda 的
  * {@code writeReplace} 钩子反查方法名
  */

@@ -148,6 +148,20 @@ class RootModelTest {
         private String name;
     }
 
+    /**
+     * <h2>key 为模型的 Map 容器,用于覆盖 forEachModelValue 的 key 分支</h2>
+     */
+    @Data
+    @EqualsAndHashCode(callSuper = false)
+    @Accessors(chain = true)
+    static class MapKeyHolder extends RootModel {
+        /**
+         * key 为模型的 Map
+         */
+        @Meta
+        private Map<DemoModel, String> keyModels;
+    }
+
     @Nested
     @DisplayName("isModel 判断是否继承自 RootModel")
     class IsModelTest {
@@ -844,6 +858,48 @@ class RootModelTest {
             root.excludeReadOnly();
 
             assertNull(child.getCreateTime(), "Map 里实体的 @ReadOnly 字段此前不会被清空");
+        }
+    }
+
+    @Nested
+    @DisplayName("Map 的 key 位置上的模型同样被递归处理")
+    class MapKeyTest {
+
+        @Test
+        @DisplayName("desensitize 会脱敏作为 Map key 的模型字段")
+        void desensitizeMapKey() {
+            DemoModel key = new DemoModel().setMobile(MOBILE).setEmail(EMAIL);
+            MapKeyHolder holder = new MapKeyHolder().setKeyModels(Map.of(key, "v"));
+
+            holder.desensitize();
+
+            assertEquals("138****8000", key.getMobile(), "Map key 位置的模型也应被递归脱敏");
+            assertEquals(EMAIL_MASKED, key.getEmail(), "Map key 位置模型的其他脱敏字段也应生效");
+            assertEquals("v", holder.getKeyModels().values().iterator().next(), "Map 的 value 应保持原值");
+        }
+
+        @Test
+        @DisplayName("excludeNotMeta 会清空作为 Map key 的模型的非元数据字段")
+        void excludeNotMetaMapKey() {
+            DemoModel key = new DemoModel().setName("键").setRemark("内部备注");
+            MapKeyHolder holder = new MapKeyHolder().setKeyModels(Map.of(key, "v"));
+
+            holder.excludeNotMeta();
+
+            assertNull(key.getRemark(), "Map key 位置模型的非 @Meta 字段应被递归清空");
+            assertEquals("键", key.getName(), "Map key 位置模型的 @Meta 字段应保留");
+        }
+
+        @Test
+        @DisplayName("excludeReadOnly 会清空作为 Map key 的模型的只读字段")
+        void excludeReadOnlyMapKey() {
+            DemoModel key = new DemoModel().setCreateTime(1700000000000L).setMobile(MOBILE);
+            MapKeyHolder holder = new MapKeyHolder().setKeyModels(Map.of(key, "v"));
+
+            holder.excludeReadOnly();
+
+            assertNull(key.getCreateTime(), "Map key 位置模型的 @ReadOnly 字段应被递归清空");
+            assertEquals(MOBILE, key.getMobile(), "excludeReadOnly 不做脱敏，key 的 mobile 应保持原值");
         }
     }
 

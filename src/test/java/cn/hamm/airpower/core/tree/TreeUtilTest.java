@@ -527,4 +527,66 @@ class TreeUtilTest {
         }
     }
 
+    /**
+     * 补齐 MAX_TREE_DEPTH=200 的两个截断分支：此前只有环形剪枝用例，没有深链用例。
+     */
+    @Nested
+    @DisplayName("深度上限")
+    class DepthLimitTest {
+
+        /**
+         * 构造一条超长单链：id 从 1 递增，parentId 为 id-1。
+         *
+         * @param count 节点数量
+         * @return 单链节点列表
+         */
+        private List<DemoTree> deepChain(int count) {
+            List<DemoTree> result = new ArrayList<>(count);
+            for (long id = 1; id <= count; id++) {
+                result.add(node(id, id - 1, "节点" + id));
+            }
+            return result;
+        }
+
+        /**
+         * 递归收集树中所有节点 ID。
+         *
+         * @param roots     树根列表
+         * @param collected 收集结果
+         */
+        private void collectIds(List<DemoTree> roots, Set<Long> collected) {
+            for (DemoTree item : roots) {
+                collected.add(item.getId());
+                collectIds(item.getChildren(), collected);
+            }
+        }
+
+        @Test
+        @DisplayName("buildTreeList 遇到超过 200 层的深链应截断而不栈溢出")
+        void buildTreeListTruncatesDeepChain() {
+            List<DemoTree> roots = assertDoesNotThrow(() -> TreeUtil.buildTreeList(deepChain(205)),
+                    "205 层深链不应导致栈溢出");
+
+            Set<Long> collected = new HashSet<>();
+            collectIds(roots, collected);
+
+            assertEquals(201, collected.size(), "深度超过 200 后应截断，只保留前 201 层");
+            assertTrue(collected.contains(1L), "根节点应保留");
+            assertTrue(collected.contains(201L), "第 201 层应保留");
+            assertFalse(collected.contains(202L), "第 202 层应被截断");
+        }
+
+        @Test
+        @DisplayName("getChildrenIdList 遇到超过 200 层的深链应在上限处停止收集")
+        void childrenIdListTruncatesDeepChain() {
+            Set<Long> ids = assertDoesNotThrow(
+                    () -> TreeUtil.getChildrenIdList(0L, childLookup(deepChain(205))),
+                    "205 层深链不应导致栈溢出");
+
+            assertEquals(201, ids.size(), "深度上限处应停止收集");
+            assertTrue(ids.contains(201L), "第 201 层应被收集");
+            assertFalse(ids.contains(202L), "第 202 层不应被收集");
+        }
+    }
+
 }

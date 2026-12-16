@@ -19,6 +19,21 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("预编译正则常量单元测试")
 class PatternConstantTest {
 
+    /**
+     * 断言校验方法与正则常量对同一批样本给出相同结论
+     *
+     * @param method  校验方法
+     * @param pattern 正则常量
+     * @param samples 样本
+     */
+    private static void assertThrowsConsistent(java.util.function.Predicate<String> method,
+                                               java.util.regex.Pattern pattern, String[] samples) {
+        for (String sample : samples) {
+            assertEquals(pattern.matcher(sample).matches(), method.test(sample),
+                    "ValidateUtil 与 " + pattern.pattern() + " 对样本「" + sample + "」的结论应一致");
+        }
+    }
+
     @Test
     @DisplayName("NUMBER 接受整数与小数，拒绝空串与字母")
     void number() {
@@ -137,20 +152,5 @@ class PatternConstantTest {
         assertThrowsConsistent(ValidateUtil::isTelPhone, PatternConstant.TEL_PHONE, samples);
         assertThrowsConsistent(ValidateUtil::isNumber, PatternConstant.NUMBER, samples);
         assertThrowsConsistent(ValidateUtil::isInteger, PatternConstant.INTEGER, samples);
-    }
-
-    /**
-     * 断言校验方法与正则常量对同一批样本给出相同结论
-     *
-     * @param method  校验方法
-     * @param pattern 正则常量
-     * @param samples 样本
-     */
-    private static void assertThrowsConsistent(java.util.function.Predicate<String> method,
-                                              java.util.regex.Pattern pattern, String[] samples) {
-        for (String sample : samples) {
-            assertEquals(pattern.matcher(sample).matches(), method.test(sample),
-                    "ValidateUtil 与 " + pattern.pattern() + " 对样本「" + sample + "」的结论应一致");
-        }
     }
 }

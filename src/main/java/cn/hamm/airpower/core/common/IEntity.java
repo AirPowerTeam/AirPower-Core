@@ -3,8 +3,8 @@ package cn.hamm.airpower.core.common;
 /**
  * <h2>实体标准接口</h2>
  *
- * @author Hamm.cn
  * @param <E> 实体自身类型，链式赋值后仍返回具体类型
+ * @author Hamm.cn
  */
 public interface IEntity<E extends IEntity<E>> {
     /**

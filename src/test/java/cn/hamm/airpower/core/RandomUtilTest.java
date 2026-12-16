@@ -384,6 +384,25 @@ public class RandomUtilTest {
             assertDoesNotThrow(() -> RandomUtil.randomInt(1, Integer.MAX_VALUE, true, false),
                     "不含最大值时区间合法，应当放行");
         }
+
+        @Test
+        @DisplayName("四参重载：整段 int 区间且含右端时抛 ServiceException，消息给出越界上界")
+        void fourArgsFullIntRangeWithIncludeMaxThrows() {
+            ServiceException exception = assertThrows(ServiceException.class,
+                    () -> RandomUtil.randomInt(Integer.MIN_VALUE, Integer.MAX_VALUE, true, true),
+                    "min=MIN_VALUE、max=MAX_VALUE 且含右端时开区间上界为 2^31，超出 int 范围应抛业务异常");
+            assertEquals("随机数区间的开区间上界超出 int 可表示范围，min=-2147483648，max=2147483647，"
+                            + "includeMin=true，includeMax=true",
+                    exception.getMessage(), "异常消息应给出越界原因与完整入参，实际：" + exception.getMessage());
+            assertEquals(Json.SERVICE_ERROR, exception.getCode(), "应携带默认业务错误码 500");
+
+            // 不含左端时 origin 从 MIN_VALUE 自增为 MIN_VALUE+1，但越界的仍是开区间上界
+            ServiceException withoutMin = assertThrows(ServiceException.class,
+                    () -> RandomUtil.randomInt(Integer.MIN_VALUE, Integer.MAX_VALUE, false, true),
+                    "不含左端时开区间上界同样为 2^31，仍应被拒绝");
+            assertTrue(withoutMin.getMessage().contains("开区间上界超出 int 可表示范围"),
+                    "异常消息应说明是开区间上界越界，实际：" + withoutMin.getMessage());
+        }
     }
 
     @Nested

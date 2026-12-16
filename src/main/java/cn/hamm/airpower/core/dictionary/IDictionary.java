@@ -6,9 +6,9 @@ import cn.hamm.airpower.core.reflect.ReflectUtil;
  * <h2>字典枚举标准接口</h2>
  *
  * @author Hamm.cn
- * @see ReflectUtil
  * @apiNote {@code key} 是落库和传输用的数值，{@code label} 仅用于展示，
  * 调整 {@code label} 不影响历史数据
+ * @see ReflectUtil
  */
 public interface IDictionary {
     /**
