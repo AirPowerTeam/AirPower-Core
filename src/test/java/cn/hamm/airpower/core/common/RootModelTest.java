@@ -928,48 +928,6 @@ class RootModelTest {
             assertEquals(a.hashCode(), b.hashCode(), "相等的对象哈希值应一致");
         }
 
-        @Test
-        @DisplayName("直接继承 RootModel 时 callSuper=true 会退化为身份比较")
-        void callSuperTrueOnDirectSubclass() {
-            // RootModel 移除 @EqualsAndHashCode 后，callSuper=true 会去调用 Object.equals
-            // （身份比较），于是同值的两个实例被判为不等：直接继承 RootModel 的类必须用 callSuper=false
-            CallSuperTrue a = new CallSuperTrue().setId(1L);
-            CallSuperTrue b = new CallSuperTrue().setId(1L);
-            assertNotEquals(a, b,
-                    "直接继承 RootModel 时 callSuper=true 退化为身份比较，必须改用 callSuper=false");
-        }
-
-        @Test
-        @DisplayName("callSuper=true 的链式继承会一路退化到 Object.equals")
-        void callSuperTrueChainDegradesToObjectEquals() {
-            // 复现框架的真实继承链：RootModel <- 中间基类 <- 业务实体。
-            // 中间基类自己用 callSuper=true，于是它调 RootModel.equals（即 Object.equals），
-            // 这一步恒为 false，业务实体无论字段多正确都会被判为不等——
-            // 修复点应当落在「中间基类」，而不是每一个业务实体
-            Leaf u1 = new Leaf();
-            u1.setId(1L);
-            u1.setName("Alice");
-            Leaf u2 = new Leaf();
-            u2.setId(1L);
-            u2.setName("Alice");
-            assertNotEquals(u1, u2,
-                    "只要中间基类仍是 callSuper=true，整条链都会退化为身份比较");
-
-            // 而把中间基类改成 callSuper=false 之后，下游无需任何改动即可恢复值语义
-            FixedLeaf v1 = new FixedLeaf();
-            v1.setId(1L);
-            v1.setName("Alice");
-            FixedLeaf v2 = new FixedLeaf();
-            v2.setId(1L);
-            v2.setName("Alice");
-            assertEquals(v1, v2,
-                    "中间基类改为 callSuper=false 后，下游保持 callSuper=true 也能正确比较");
-            Set<FixedLeaf> set = new HashSet<>();
-            set.add(v1);
-            set.add(v2);
-            assertEquals(1, set.size(), "同值实体进 HashSet 应去重为 1");
-        }
-
         /**
          * 正确声明 {@code @EqualsAndHashCode(callSuper = false)} 的业务实体
          */

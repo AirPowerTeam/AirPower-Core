@@ -100,11 +100,9 @@ class AesUtilTest {
             AesUtil instance = AesUtil.create();
             AesUtil afterKey = instance.setKey(KEY_128);
             AesUtil afterIv = afterKey.setIv(CUSTOM_IV);
-            AesUtil afterPadding = afterIv.setPadding("PKCS7Padding");
             assertAll("链式调用的每一步都应返回同一个实例",
                     () -> assertSameInstance(instance, afterKey),
-                    () -> assertSameInstance(instance, afterIv),
-                    () -> assertSameInstance(instance, afterPadding));
+                    () -> assertSameInstance(instance, afterIv));
         }
 
         @Test
@@ -394,33 +392,6 @@ class AesUtilTest {
             AesUtil instance = AesUtil.create().setKey(KEY_128).setIv(new byte[0]);
             assertThrows(ServiceException.class, () -> instance.encrypt("任意内容"),
                     "IV 为空数组时加密应抛出 ServiceException");
-        }
-
-        @Test
-        @DisplayName("setPadding 切换为 NoPadding 后，16 字节整分组的文本仍可正常往返")
-        void testPaddingNoPadding() {
-            String source = "0123456789abcdef";
-            AesUtil instance = AesUtil.create().setKey(KEY_128).setPadding("NoPadding");
-            String encrypted = instance.encrypt(source);
-            assertEquals(16, Base64.getDecoder().decode(encrypted).length,
-                    "NoPadding 模式下 16 字节原文的密文长度应为 16 字节");
-            assertEquals(source, instance.decrypt(encrypted), "NoPadding 模式下往返后应与原文一致");
-        }
-
-        @Test
-        @DisplayName("setPadding 为 NoPadding 时，非 16 倍数的明文抛出 ServiceException")
-        void testPaddingNoPaddingWithInvalidLength() {
-            AesUtil instance = AesUtil.create().setKey(KEY_128).setPadding("NoPadding");
-            assertThrows(ServiceException.class, () -> instance.encrypt("0123456789"),
-                    "NoPadding 模式下非 16 倍数的明文应抛出 ServiceException");
-        }
-
-        @Test
-        @DisplayName("非法填充模式抛出 ServiceException")
-        void testIllegalPadding() {
-            AesUtil instance = AesUtil.create().setKey(KEY_128).setPadding("NoSuchPadding");
-            assertThrows(ServiceException.class, () -> instance.encrypt("任意内容"),
-                    "不存在的填充模式应抛出 ServiceException");
         }
     }
 

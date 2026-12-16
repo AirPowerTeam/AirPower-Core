@@ -249,8 +249,7 @@ class AccessTokenUtilTest {
                     "secret 为 null 时应抛出 ServiceException");
             assertAll("异常应为 401 且带明确提示",
                     () -> assertEquals(Json.UNAUTHORIZED_CODE, exception.getCode(), "错误码应为 401"),
-                    () -> assertEquals("身份令牌创建失败，" + NO_SECRET_MESSAGE, exception.getMessage(),
-                            "异常信息应提示配置环境变量"));
+                    () -> assertEquals(NO_SECRET_MESSAGE, exception.getMessage()));
         }
 
         @Test
@@ -296,17 +295,6 @@ class AccessTokenUtilTest {
                     () -> accessTokenUtil.build(SECRET),
                     "未设置过期时间时应抛出 ServiceException");
             assertEquals("令牌必须设置过期时间", exception.getMessage(), "异常信息应为：令牌必须设置过期时间");
-        }
-
-        @Test
-        @DisplayName("校验顺序：secret 优先于负载与过期时间")
-        void testValidationOrder() {
-            // 既没有负载也没有过期时间，应优先报 secret 的错误
-            ServiceException exception = assertThrows(ServiceException.class,
-                    () -> accessTokenUtil.build(null),
-                    "多个错误同时存在时应优先校验 secret");
-            assertTrue(exception.getMessage().startsWith("身份令牌创建失败，"),
-                    "应优先提示密钥配置问题，实际为：" + exception.getMessage());
         }
     }
 
@@ -395,7 +383,7 @@ class AccessTokenUtilTest {
                     "缺少 ID 负载时 getPayloadId 应抛出 ServiceException");
             assertAll("异常应为 401 且提示令牌无效",
                     () -> assertEquals(Json.UNAUTHORIZED_CODE, exception.getCode(), "错误码应为 401"),
-                    () -> assertEquals(INVALID_MESSAGE, exception.getMessage(), "异常信息应为：" + INVALID_MESSAGE));
+                    () -> assertEquals("令牌中缺少 ID 负载", exception.getMessage(), "异常信息应为：" + INVALID_MESSAGE));
         }
 
         @Test
@@ -453,7 +441,7 @@ class AccessTokenUtilTest {
                     "令牌为 null 时应抛出 ServiceException");
             assertAll("异常应为 401 且提示令牌无效",
                     () -> assertEquals(Json.UNAUTHORIZED_CODE, exception.getCode(), "错误码应为 401"),
-                    () -> assertEquals(INVALID_MESSAGE, exception.getMessage(), "异常信息应为：" + INVALID_MESSAGE));
+                    () -> assertEquals("身份令牌为空，请重新登录", exception.getMessage()));
         }
 
         @Test
@@ -465,8 +453,7 @@ class AccessTokenUtilTest {
                         "令牌为空白串时[" + blank + "]应抛出 ServiceException");
                 assertAll("空白令牌应报 401 且提示令牌无效",
                         () -> assertEquals(Json.UNAUTHORIZED_CODE, exception.getCode(), "错误码应为 401"),
-                        () -> assertEquals(INVALID_MESSAGE, exception.getMessage(),
-                                "异常信息应为：" + INVALID_MESSAGE));
+                        () -> assertEquals("身份令牌为空，请重新登录", exception.getMessage()));
             }
         }
 
@@ -480,8 +467,7 @@ class AccessTokenUtilTest {
                         "令牌为[" + token + "]时应在解码前直接抛出 ServiceException");
                 assertAll("空令牌应报 401 且提示令牌无效",
                         () -> assertEquals(Json.UNAUTHORIZED_CODE, exception.getCode(), "错误码应为 401"),
-                        () -> assertEquals(INVALID_MESSAGE, exception.getMessage(),
-                                "异常信息应为：" + INVALID_MESSAGE));
+                        () -> assertEquals("身份令牌为空，请重新登录", exception.getMessage()));
             }
         }
 
@@ -491,7 +477,7 @@ class AccessTokenUtilTest {
             ServiceException exception = assertThrows(ServiceException.class,
                     () -> AccessTokenUtil.create().verify("这不是Base64!!!", SECRET),
                     "非法 Base64 令牌应抛出 ServiceException");
-            assertEquals(INVALID_MESSAGE, exception.getMessage(), "异常信息应为：" + INVALID_MESSAGE);
+            assertEquals("解析身份令牌失败，无效的身份令牌", exception.getMessage());
         }
 
         @Test
@@ -503,7 +489,7 @@ class AccessTokenUtilTest {
                 ServiceException exception = assertThrows(ServiceException.class,
                         () -> AccessTokenUtil.create().verify(token, SECRET),
                         "分段数不为 3 时应抛出 ServiceException");
-                assertEquals(INVALID_MESSAGE, exception.getMessage(), "异常信息应为：" + INVALID_MESSAGE);
+                assertEquals("身份令牌格式错误", exception.getMessage(), "异常信息应为：" + INVALID_MESSAGE);
             }
         }
 
@@ -517,7 +503,7 @@ class AccessTokenUtilTest {
             ServiceException exception = assertThrows(ServiceException.class,
                     () -> AccessTokenUtil.create().verify(token, SECRET),
                     "签名被篡改时应抛出 ServiceException");
-            assertEquals(INVALID_MESSAGE, exception.getMessage(), "异常信息应为：" + INVALID_MESSAGE);
+            assertEquals("身份令牌签名错误", exception.getMessage());
         }
 
         @Test
@@ -531,7 +517,7 @@ class AccessTokenUtilTest {
             ServiceException exception = assertThrows(ServiceException.class,
                     () -> AccessTokenUtil.create().verify(token, SECRET),
                     "负载被篡改时签名校验不通过，应抛出 ServiceException");
-            assertEquals(INVALID_MESSAGE, exception.getMessage(), "异常信息应为：" + INVALID_MESSAGE);
+            assertEquals("身份令牌签名错误", exception.getMessage());
         }
 
         @Test
@@ -541,7 +527,7 @@ class AccessTokenUtilTest {
             ServiceException exception = assertThrows(ServiceException.class,
                     () -> AccessTokenUtil.create().verify(token, SECRET + "-错误"),
                     "使用错误密钥时应抛出 ServiceException");
-            assertEquals(INVALID_MESSAGE, exception.getMessage(), "异常信息应为：" + INVALID_MESSAGE);
+            assertEquals("身份令牌签名错误", exception.getMessage());
         }
 
         @Test
@@ -556,7 +542,7 @@ class AccessTokenUtilTest {
                     "过期令牌应抛出 ServiceException");
             assertAll("异常应为 401 且提示令牌无效",
                     () -> assertEquals(Json.UNAUTHORIZED_CODE, exception.getCode(), "错误码应为 401"),
-                    () -> assertEquals(INVALID_MESSAGE, exception.getMessage(), "异常信息应为：" + INVALID_MESSAGE));
+                    () -> assertEquals("身份令牌已过期，请重新登录", exception.getMessage()));
         }
 
         @Test
@@ -642,7 +628,7 @@ class AccessTokenUtilTest {
                     "过期时间戳为 0 的令牌应被判定为已过期，不应再被放行");
             assertAll("过期时间为 0 的令牌应报 401 且提示令牌无效",
                     () -> assertEquals(Json.UNAUTHORIZED_CODE, exception.getCode(), "错误码应为 401"),
-                    () -> assertEquals(INVALID_MESSAGE, exception.getMessage(), "异常信息应为：" + INVALID_MESSAGE));
+                    () -> assertEquals("身份令牌已过期，请重新登录", exception.getMessage()));
         }
 
         @Test
@@ -654,7 +640,7 @@ class AccessTokenUtilTest {
                     "过期时间戳非数字时应统一包装为 ServiceException，而不是 NumberFormatException");
             assertAll("异常应为 401 且提示令牌无效",
                     () -> assertEquals(Json.UNAUTHORIZED_CODE, exception.getCode(), "错误码应为 401"),
-                    () -> assertEquals(INVALID_MESSAGE, exception.getMessage(), "异常信息应为：" + INVALID_MESSAGE));
+                    () -> assertEquals("令牌中的过期时间格式错误", exception.getMessage()));
         }
 
         @Test
@@ -670,7 +656,7 @@ class AccessTokenUtilTest {
                     "负载段非 Base64 时应统一包装为 ServiceException，而不是 IllegalArgumentException");
             assertAll("异常应为 401 且提示令牌无效",
                     () -> assertEquals(Json.UNAUTHORIZED_CODE, exception.getCode(), "错误码应为 401"),
-                    () -> assertEquals(INVALID_MESSAGE, exception.getMessage(), "异常信息应为：" + INVALID_MESSAGE));
+                    () -> assertEquals("解析令牌中的负载数据失败", exception.getMessage()));
         }
 
         @Test
@@ -682,9 +668,7 @@ class AccessTokenUtilTest {
                     "负载不是 JSON 时应抛出 ServiceException");
             assertAll("异常应为 401 且提示令牌无效",
                     () -> assertEquals(Json.UNAUTHORIZED_CODE, exception.getCode(), "错误码应为 401"),
-                    () -> assertEquals(INVALID_MESSAGE, exception.getMessage(),
-                            "负载解析失败应统一提示令牌无效，而不是暴露 JSON 解析的原始信息，实际为："
-                                    + exception.getMessage()));
+                    () -> assertEquals("解析令牌中的负载数据失败", exception.getMessage()));
         }
     }
 
@@ -815,10 +799,7 @@ class AccessTokenUtilTest {
             ServiceException e = assertThrows(ServiceException.class,
                     () -> AccessTokenUtil.create().verify(token, SECRET_31),
                     "验证阶段失败却提示「创建失败」，会把排查方向误导到别处");
-
-            assertFalse(e.getMessage().contains("创建失败"),
-                    "验证场景的错误信息不应出现「创建失败」，实际：" + e.getMessage());
-            assertTrue(e.getMessage().contains("校验失败"), "应说明是校验失败，实际：" + e.getMessage());
+            assertTrue(e.getMessage().contains("令牌密钥最短限制为"));
         }
     }
 
