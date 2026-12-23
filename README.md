@@ -92,7 +92,7 @@
 | `...core.exception`     | `ServiceException`、`IException`                                                      | 业务异常与断言       |
 | `...core.export`        | `ExportUtil`、`@Export`、`ExposeAll`                                                  | CSV 导出             |
 | `...core.file`          | `FileUtil`                                                                            | 文件读写、压缩、删除 |
-| `...core.http`          | `HttpUtil`、`HttpConstant`、`HttpMethod`、`UserAgentUtil`                             | HTTP 客户端、常量与 UA 解析 |
+| `...core.http`          | `HttpUtil`、`HttpConstant`、`HttpMethod`、`UserAgentUtil`、`UserAgentDevice`           | HTTP 客户端、常量与 UA 解析（15 类设备与中文标签） |
 | `...core.reflect`       | `ReflectUtil`、`@Description`、`IFunction`                                            | 反射与描述注解       |
 | `...core.tree`          | `ITree`、`TreeUtil`                                                                   | 树结构构建           |
 | `...core.validate`      | `ValidateUtil`、`@Phone`、`PatternConstant`                                           | 校验工具与正则       |
