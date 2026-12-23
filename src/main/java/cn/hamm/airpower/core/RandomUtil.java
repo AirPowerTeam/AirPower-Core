@@ -14,7 +14,7 @@ import java.util.stream.IntStream;
  *
  * @author Hamm.cn
  */
-public class RandomUtil {
+public final class RandomUtil {
     /**
      * 默认长度
      */

@@ -4,6 +4,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Modifier;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -79,10 +82,11 @@ class HostUtilTest {
     class UtilContractTest {
 
         @Test
-        @DisplayName("当前未限制实例化：保留默认公有构造器行为")
-        void testDefaultConstructorIsPublic() {
-            // 与其它工具类不同，HostUtil 未声明私有构造器，这里记录当前实现的实际行为
-            assertNotNull(new HostUtil(), "HostUtil 当前使用编译器生成的默认公有构造器");
+        @DisplayName("final 类与私有构造器：禁止外部实例化")
+        void testFinalAndPrivateConstructor() throws Exception {
+            assertTrue(Modifier.isFinal(HostUtil.class.getModifiers()), "HostUtil 应为 final 类");
+            Constructor<HostUtil> constructor = HostUtil.class.getDeclaredConstructor();
+            assertTrue(Modifier.isPrivate(constructor.getModifiers()), "HostUtil 构造器应为 private");
         }
     }
 

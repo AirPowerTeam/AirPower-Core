@@ -21,7 +21,7 @@ import static cn.hamm.airpower.core.validate.PatternConstant.*;
  * @author Hamm.cn
  */
 @Slf4j
-public class ValidateUtil {
+public final class ValidateUtil {
     /**
      * 正则输入的最大长度
      */

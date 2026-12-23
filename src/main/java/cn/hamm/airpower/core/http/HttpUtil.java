@@ -37,7 +37,7 @@ import static cn.hamm.airpower.core.http.HttpMethod.GET;
 @Accessors(chain = true, makeFinal = true)
 @ToString(exclude = {"httpClient", "headers", "cookies", "body"})
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class HttpUtil {
+public final class HttpUtil {
     /**
      * 默认超时秒
      */

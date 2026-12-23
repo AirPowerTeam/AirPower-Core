@@ -15,7 +15,7 @@ import java.util.Objects;
  * @author Hamm.cn
  */
 @Slf4j
-public class DesensitizeUtil {
+public final class DesensitizeUtil {
     /**
      * IPv4 地址的段数
      */

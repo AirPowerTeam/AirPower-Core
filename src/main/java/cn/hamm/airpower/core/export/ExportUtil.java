@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 原始文本，不中断整表导出
  */
 @Slf4j
-public class ExportUtil {
+public final class ExportUtil {
     /**
      * CSV 列分隔符
      */

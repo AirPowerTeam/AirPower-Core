@@ -23,7 +23,7 @@ import static cn.hamm.airpower.core.datetime.DateTimeFormatter.FULL_DATE;
  * @author Hamm.cn
  */
 @Slf4j
-public class FileUtil {
+public final class FileUtil {
     /**
      * 文件大小进制
      */

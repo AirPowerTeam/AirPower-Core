@@ -17,7 +17,10 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * @author Hamm.cn
  */
-public class ReflectUtil {
+public final class ReflectUtil {
+
+    private ReflectUtil() {
+    }
     /**
      * {@code get}
      */

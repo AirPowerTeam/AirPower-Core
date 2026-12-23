@@ -20,7 +20,7 @@ import static cn.hamm.airpower.core.datetime.DateTimeFormatter.FULL_DATETIME;
  *
  * @author Hamm.cn
  */
-public class DateTimeUtil {
+public final class DateTimeUtil {
     /**
      * 一天 {@code 24} 小时
      */

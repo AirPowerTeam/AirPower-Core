@@ -18,7 +18,7 @@ import static java.math.RoundingMode.*;
  *
  * @author Hamm.cn
  */
-public class NumberUtil {
+public final class NumberUtil {
     /**
      * 计算的最大精度保留
      */

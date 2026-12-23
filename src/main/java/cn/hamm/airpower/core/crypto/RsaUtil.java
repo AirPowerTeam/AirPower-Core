@@ -27,7 +27,7 @@ import java.util.concurrent.Callable;
  * @author Hamm.cn
  */
 @Accessors(chain = true)
-public class RsaUtil {
+public final class RsaUtil {
     /**
      * RSA 加解密 transformation
      */

@@ -12,7 +12,10 @@ import java.util.UUID;
  * @author Hamm.cn
  * @apiNote TraceID 存放在 {@link MDC} 中
  */
-public class TraceUtil {
+public final class TraceUtil {
+
+    private TraceUtil() {
+    }
 
     /**
      * 重新生成 TraceID

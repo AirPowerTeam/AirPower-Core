@@ -13,7 +13,10 @@ import java.net.UnknownHostException;
  * @author Hamm.cn
  */
 @Slf4j
-public class HostUtil {
+public final class HostUtil {
+
+    private HostUtil() {
+    }
     /**
      * 主机名缓存
      */

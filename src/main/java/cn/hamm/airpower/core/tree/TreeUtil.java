@@ -16,7 +16,7 @@ import java.util.function.Function;
  * 都视为顶级节点；数据不完整时（父级缺失、成环、ID 为空）只告警并剪枝，不抛异常
  */
 @Slf4j
-public class TreeUtil {
+public final class TreeUtil {
     /**
      * 根节点 ID
      */

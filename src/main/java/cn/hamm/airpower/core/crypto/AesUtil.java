@@ -22,7 +22,7 @@ import static javax.crypto.Cipher.ENCRYPT_MODE;
  * @author Hamm.cn
  */
 @Accessors(chain = true)
-public class AesUtil {
+public final class AesUtil {
     /**
      * 合法的 AES 密钥长度（字节）
      */

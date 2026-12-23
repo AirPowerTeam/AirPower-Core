@@ -12,7 +12,10 @@ import java.util.Locale;
  *
  * @author Hamm.cn
  */
-public class StringUtil {
+public final class StringUtil {
+
+    private StringUtil() {
+    }
     /**
      * 字符串是否为空
      *

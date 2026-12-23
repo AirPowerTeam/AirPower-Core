@@ -27,7 +27,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
  *
  * @author Hamm.cn
  */
-public class AccessTokenUtil {
+public final class AccessTokenUtil {
     /**
      * 令牌密钥最短长度
      */

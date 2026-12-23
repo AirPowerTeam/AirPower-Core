@@ -20,7 +20,10 @@ import static java.util.concurrent.TimeUnit.SECONDS;
  * @apiNote 内部线程池全进程共享，任务内的 TraceID 会自动从提交线程继承并在结束后清理
  */
 @Slf4j
-public class TaskUtil {
+public final class TaskUtil {
+
+    private TaskUtil() {
+    }
     /**
      * 队列容量
      */

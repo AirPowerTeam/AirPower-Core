@@ -17,7 +17,7 @@ import java.util.function.Function;
  * @author Hamm.cn
  */
 @Slf4j
-public class DictionaryUtil {
+public final class DictionaryUtil {
     /**
      * 禁止外部实例化
      */

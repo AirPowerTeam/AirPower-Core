@@ -92,15 +92,16 @@
 | `...core.exception`     | `ServiceException`、`IException`                                                      | 业务异常与断言       |
 | `...core.export`        | `ExportUtil`、`@Export`、`ExposeAll`                                                  | CSV 导出             |
 | `...core.file`          | `FileUtil`                                                                            | 文件读写、压缩、删除 |
-| `...core.http`          | `HttpUtil`、`HttpConstant`、`HttpMethod`                                              | HTTP 客户端与常量    |
+| `...core.http`          | `HttpUtil`、`HttpConstant`、`HttpMethod`、`UserAgentUtil`                             | HTTP 客户端、常量与 UA 解析 |
 | `...core.reflect`       | `ReflectUtil`、`@Description`、`IFunction`                                            | 反射与描述注解       |
 | `...core.tree`          | `ITree`、`TreeUtil`                                                                   | 树结构构建           |
 | `...core.validate`      | `ValidateUtil`、`@Phone`、`PatternConstant`                                           | 校验工具与正则       |
 
 ## 四、通用约定
 
-1. **实例化方式**：纯工具类（`StringUtil`、`NumberUtil` 等）构造私有，全部走静态方法；需要保持状态的类（`Json`、`AesUtil`、
-   `RsaUtil`、`HttpUtil`、`AccessTokenUtil`）统一用 `create()` 创建并支持链式调用。
+1. **实例化方式**：所有 `*Util` 工具类统一声明为 `final` 且构造器私有，禁止继承与外部实例化；纯工具类（`StringUtil`、
+   `NumberUtil` 等）全部走静态方法；需要保持状态的类（`Json`、`AesUtil`、`RsaUtil`、`HttpUtil`、
+   `AccessTokenUtil`）统一用 `create()` 创建并支持链式调用。
 2. **异常约定**：参数非法、业务失败统一抛 `ServiceException`（默认错误码 `500`，令牌相关为 `401`）；`ValidateUtil.valid()` 抛的是
    `jakarta.validation.ValidationException`，接入时需注意区分。
 3. **时间约定**：未显式指定时区的方法一律使用 `ZoneId.systemDefault()`；JSON 中的时间统一输出 ISO-8601 字符串。
