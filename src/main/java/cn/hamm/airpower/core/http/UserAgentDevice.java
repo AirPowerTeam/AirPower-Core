@@ -85,7 +85,7 @@ public enum UserAgentDevice {
     /**
      * 电子书阅读器
      */
-    E_READER("EReader", "电子书阅读器"),
+    READER("Reader", "电子书阅读器"),
 
     /**
      * 无法识别

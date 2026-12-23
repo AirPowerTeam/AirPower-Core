@@ -78,7 +78,7 @@ class UserAgentUtilTest {
             "Robot, Mozilla/5.0 (Linux; Android 10; Roborock S7) AppleWebKit/537.36 Safari/537.36",
             "Printer, Mozilla/5.0 (Linux; U; HP LaserJet Pro MFP) Safari/537.36",
             "Tablet, Mozilla/5.0 (Linux; U; en-us; KFAPWI Build/JDQ39) AppleWebKit/535.19 Silk/3.13",
-            "EReader, Mozilla/5.0 (Linux; U; en-us; Kindle Paperwhite) AppleWebKit/537.36 Safari/537.36",
+            "Reader, Mozilla/5.0 (Linux; U; en-us; Kindle Paperwhite) AppleWebKit/537.36 Safari/537.36",
             "Camera, Mozilla/5.0 (Nikon Z8) AppleWebKit/537.36 Safari/537.36",
             "Phone, Mozilla/5.0 (Linux; Android 13; Sony Xperia 1 V) AppleWebKit/537.36 Mobile Safari/537.36",
     })
@@ -107,7 +107,7 @@ class UserAgentUtilTest {
         assertEquals("打印机", UserAgentDevice.PRINTER.getLabel(), "Printer 中文标签");
         assertEquals("车机", UserAgentDevice.CAR.getLabel(), "Car 中文标签");
         assertEquals("VR/AR头显", UserAgentDevice.HEADSET.getLabel(), "Headset 中文标签");
-        assertEquals("电子书阅读器", UserAgentDevice.E_READER.getLabel(), "EReader 中文标签");
+        assertEquals("电子书阅读器", UserAgentDevice.READER.getLabel(), "Reader 中文标签");
         assertEquals(UserAgentDevice.UNKNOWN, UserAgentDevice.of("Mobile"), "旧 Mobile 标识应归为 Unknown");
         assertEquals("未知", UserAgentDevice.getLabel(null), "空标识应返回未知");
     }

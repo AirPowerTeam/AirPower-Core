@@ -49,7 +49,7 @@ public final class UserAgentUtil {
             // Kindle Fire 属于平板，须先于 Kindle 阅读器匹配
             rule(UserAgentDevice.TABLET, "kindle fire", "\\bkf[a-z0-9]{2,}\\b"),
             // 电子书阅读器
-            rule(UserAgentDevice.E_READER, "kindle", "ereader", "e-reader", "\\bnook\\b", "\\bkobo\\b",
+            rule(UserAgentDevice.READER, "kindle", "ereader", "e-reader", "\\bnook\\b", "\\bkobo\\b",
                     "\\bboox\\b", "onyx", "pocketbook", "remarkable", "paperwhite"),
             // 索尼 Xperia 属于手机，须先于相机品牌词匹配
             rule(UserAgentDevice.PHONE, "xperia"),
