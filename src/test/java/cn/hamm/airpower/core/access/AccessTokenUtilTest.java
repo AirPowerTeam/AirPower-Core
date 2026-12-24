@@ -4,7 +4,6 @@ import cn.hamm.airpower.core.Json;
 import cn.hamm.airpower.core.common.Constant;
 import cn.hamm.airpower.core.datetime.DateTimeUtil;
 import cn.hamm.airpower.core.exception.ServiceException;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -27,7 +26,6 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author Hamm.cn
  */
-@Slf4j
 @DisplayName("AccessTokenUtil 身份令牌工具类测试")
 class AccessTokenUtilTest {
 
