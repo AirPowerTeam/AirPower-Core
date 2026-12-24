@@ -1,6 +1,8 @@
 package cn.hamm.airpower.core.http;
 
 import cn.hamm.airpower.core.StringUtil;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.regex.Pattern;
@@ -13,10 +15,14 @@ import java.util.regex.Pattern;
  * 设备类型按「专用设备 → 移动/平板 → 笔记本/台式」优先级匹配，先用更具体的特征避免被通用系统关键字误判
  */
 public final class UserAgentUtil {
-    /** 无法识别时的占位值 */
+    /**
+     * 无法识别时的占位值
+     */
     public static final String UNKNOWN = "Unknown";
 
-    /** 设备识别规则：专用设备关键字通常伴随 Windows / Android / Mac OS X，必须排在通用规则之前 */
+    /**
+     * 设备识别规则：专用设备关键字通常伴随 Windows / Android / Mac OS X，必须排在通用规则之前
+     */
     private static final List<DeviceRule> DEVICE_RULES = List.of(
             // VR/AR 头显：Quest / Vision Pro / HoloLens 等 UA 常带 Android 或 Mac OS X
             rule(UserAgentDevice.HEADSET, "quest", "oculus", "hololens", "vision\\s*pro", "visionos",
@@ -74,17 +80,19 @@ public final class UserAgentUtil {
                     "freebsd", "x86_64", "amd64", "\\bintel\\b", "\\bamd\\b")
     );
 
+    @Contract(pure = true)
     private UserAgentUtil() {
     }
 
     /**
      * 构造不区分大小写的设备识别规则
      *
-     * @param device  设备类型
+     * @param device   设备类型
      * @param keywords 关键字或正则表达式
      * @return 设备识别规则
      */
-    private static DeviceRule rule(UserAgentDevice device, String... keywords) {
+    @Contract("_, _ -> new")
+    private static @NotNull DeviceRule rule(@NotNull UserAgentDevice device, String... keywords) {
         return new DeviceRule(device.getCode(), Pattern.compile(String.join("|", keywords), Pattern.CASE_INSENSITIVE));
     }
 
@@ -146,7 +154,9 @@ public final class UserAgentUtil {
         return UNKNOWN;
     }
 
-    /** 单条设备识别规则 */
+    /**
+     * 单条设备识别规则
+     */
     private record DeviceRule(String device, Pattern pattern) {
         /**
          * 判断 User-Agent 是否命中该规则

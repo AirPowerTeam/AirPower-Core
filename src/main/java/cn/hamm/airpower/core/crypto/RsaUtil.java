@@ -204,6 +204,7 @@ public final class RsaUtil {
      * @param keySize 密钥长度（位）
      * @return 当前对象
      */
+    @Contract("_ -> this")
     public RsaUtil setKeySize(int keySize) {
         if (keySize < MIN_KEY_SIZE) {
             throw new ServiceException("RSA 密钥长度不得小于 " + MIN_KEY_SIZE + " 位，当前为 " + keySize + " 位");
@@ -218,6 +219,7 @@ public final class RsaUtil {
      * @param signAlgorithm 签名算法
      * @return 当前对象
      */
+    @Contract("_ -> this")
     public RsaUtil setSignAlgorithm(String signAlgorithm) {
         if (!ALLOWED_SIGN_ALGORITHMS.contains(signAlgorithm)) {
             throw new ServiceException("不支持的签名算法：" + signAlgorithm
@@ -333,7 +335,7 @@ public final class RsaUtil {
      * @param sourceContent 原文
      * @return 密文
      */
-    public final String publicKeyEncrypt(String sourceContent) {
+    public String publicKeyEncrypt(String sourceContent) {
         return wrapException("RSA 公钥加密失败", () -> {
             PublicKey key = getPublicKey(publicKey);
             return encrypt(sourceContent, key, encryptBlockSize(key));
@@ -346,7 +348,7 @@ public final class RsaUtil {
      * @param encryptedContent 密文
      * @return 原文
      */
-    public final @NotNull String privateKeyDecrypt(String encryptedContent) {
+    public @NotNull String privateKeyDecrypt(String encryptedContent) {
         return wrapException("RSA 私钥解密失败", () -> {
             PrivateKey key = getPrivateKey(privateKey);
             return decrypt(encryptedContent, key, decryptBlockSize(key));
@@ -359,7 +361,7 @@ public final class RsaUtil {
      * @param sourceContent 原文
      * @return 签名
      */
-    public final String privateKeySignature(String sourceContent) {
+    public String privateKeySignature(String sourceContent) {
         return wrapException("RSA 私钥签名失败", () -> sign(sourceContent, getPrivateKey(privateKey)));
     }
 
@@ -370,7 +372,7 @@ public final class RsaUtil {
      * @param signature     签名
      * @return 是否成功
      */
-    public final boolean publicKeyVerifySignature(String sourceContent, String signature) {
+    public boolean publicKeyVerifySignature(String sourceContent, String signature) {
         return wrapException("RSA 公钥验签失败", () -> verify(sourceContent, signature, getPublicKey(publicKey)));
     }
 

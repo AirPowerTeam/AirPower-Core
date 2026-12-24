@@ -15,17 +15,18 @@ import java.net.UnknownHostException;
 @Slf4j
 public final class HostUtil {
 
-    private HostUtil() {
-    }
     /**
      * 主机名缓存
      */
     private static volatile String cachedHostName;
-
     /**
      * 是否已缓存过（含「查到 null」这一结果）
      */
     private static volatile boolean hostNameResolved = false;
+
+    @Contract(pure = true)
+    private HostUtil() {
+    }
 
     /**
      * 获取服务器主机名

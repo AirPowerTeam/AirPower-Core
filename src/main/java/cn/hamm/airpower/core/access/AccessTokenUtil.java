@@ -178,7 +178,7 @@ public final class AccessTokenUtil {
      * @param secret 密钥
      * @return AccessToken
      */
-    public final String build(String secret) {
+    public String build(String secret) {
         checkSecret(secret);
         if (verifiedToken.getPayloads().isEmpty()) {
             throw new ServiceException("没有任何负载数据");
@@ -206,7 +206,7 @@ public final class AccessTokenUtil {
      * @return AccessTokenUtil 实例
      */
     @Contract("_, _ -> this")
-    public final AccessTokenUtil addPayload(String key, Object value) {
+    public AccessTokenUtil addPayload(String key, Object value) {
         verifiedToken.getPayloads().put(key, value);
         return this;
     }
@@ -218,7 +218,7 @@ public final class AccessTokenUtil {
      * @return AccessTokenUtil 实例
      */
     @Contract("_ -> this")
-    public final AccessTokenUtil removePayload(String key) {
+    public AccessTokenUtil removePayload(String key) {
         verifiedToken.getPayloads().remove(key);
         return this;
     }
@@ -230,7 +230,7 @@ public final class AccessTokenUtil {
      * @return AccessTokenUtil 实例
      */
     @Contract("_ -> this")
-    public final AccessTokenUtil setExpireMillisecond(long millisecond) {
+    public AccessTokenUtil setExpireMillisecond(long millisecond) {
         if (millisecond <= 0) {
             throw new ServiceException("过期毫秒数必须大于0");
         }
@@ -251,7 +251,7 @@ public final class AccessTokenUtil {
      * @return AccessTokenUtil 实例
      */
     @Contract("_ -> this")
-    public final AccessTokenUtil setExpireSecond(long second) {
+    public AccessTokenUtil setExpireSecond(long second) {
         if (second <= 0) {
             throw new ServiceException("过期秒数必须大于0");
         }
@@ -273,7 +273,7 @@ public final class AccessTokenUtil {
      * @param secret      密钥
      * @return VerifiedToken
      */
-    public final VerifiedToken verify(String accessToken, String secret) {
+    public VerifiedToken verify(String accessToken, String secret) {
         checkSecret(secret);
         if (!StringUtil.hasText(accessToken)) {
             throwException("身份令牌为空，请重新登录");

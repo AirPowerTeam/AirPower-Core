@@ -234,7 +234,7 @@ public final class HttpUtil {
      * @return HttpUtil
      */
     @Contract("_, _ -> this")
-    public final HttpUtil addCookie(String key, String value) {
+    public HttpUtil addCookie(String key, String value) {
         cookies.put(key, value);
         return this;
     }
@@ -244,7 +244,7 @@ public final class HttpUtil {
      *
      * @return HttpResponse
      */
-    public final @NotNull HttpResponse<String> post() {
+    public @NotNull HttpResponse<String> post() {
         method = HttpMethod.POST;
         return send();
     }
@@ -256,7 +256,7 @@ public final class HttpUtil {
      * @return HttpResponse
      */
     @SuppressWarnings("UnusedReturnValue")
-    public final @NotNull HttpResponse<String> post(String body) {
+    public @NotNull HttpResponse<String> post(String body) {
         method = HttpMethod.POST;
         this.body = body;
         return send();
@@ -267,7 +267,7 @@ public final class HttpUtil {
      *
      * @return HttpResponse
      */
-    public final @NotNull HttpResponse<String> get() {
+    public @NotNull HttpResponse<String> get() {
         if (method == HttpMethod.GET) {
             return send();
         }
@@ -280,7 +280,7 @@ public final class HttpUtil {
      *
      * @return HttpResponse
      */
-    public final @NotNull HttpResponse<String> put() {
+    public @NotNull HttpResponse<String> put() {
         return put(body);
     }
 
@@ -290,7 +290,7 @@ public final class HttpUtil {
      * @param body 请求体
      * @return HttpResponse
      */
-    public final @NotNull HttpResponse<String> put(String body) {
+    public @NotNull HttpResponse<String> put(String body) {
         method = HttpMethod.PUT;
         this.body = body;
         return send();
@@ -301,7 +301,7 @@ public final class HttpUtil {
      *
      * @return HttpResponse
      */
-    public final @NotNull HttpResponse<String> patch() {
+    public @NotNull HttpResponse<String> patch() {
         return patch(body);
     }
 
@@ -311,7 +311,7 @@ public final class HttpUtil {
      * @param body 请求体
      * @return HttpResponse
      */
-    public final @NotNull HttpResponse<String> patch(String body) {
+    public @NotNull HttpResponse<String> patch(String body) {
         method = HttpMethod.PATCH;
         this.body = body;
         return send();
@@ -322,7 +322,7 @@ public final class HttpUtil {
      *
      * @return HttpResponse
      */
-    public final @NotNull HttpResponse<String> delete() {
+    public @NotNull HttpResponse<String> delete() {
         method = HttpMethod.DELETE;
         return send();
     }
@@ -332,7 +332,7 @@ public final class HttpUtil {
      *
      * @return HttpResponse
      */
-    public final @NotNull HttpResponse<String> send() {
+    public @NotNull HttpResponse<String> send() {
         HttpRequest request = getHttpRequest();
         try {
             return httpClient.send(request, boundedStringBodyHandler());
@@ -418,7 +418,7 @@ public final class HttpUtil {
      * @return HttpUtil
      */
     @Contract("_, _ -> this")
-    public final HttpUtil addHeader(String key, Object value) {
+    public HttpUtil addHeader(String key, Object value) {
         headers.put(key, value);
         return this;
     }

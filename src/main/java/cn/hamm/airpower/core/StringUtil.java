@@ -13,9 +13,10 @@ import java.util.Locale;
  * @author Hamm.cn
  */
 public final class StringUtil {
-
+    @Contract(pure = true)
     private StringUtil() {
     }
+
     /**
      * 字符串是否为空
      *

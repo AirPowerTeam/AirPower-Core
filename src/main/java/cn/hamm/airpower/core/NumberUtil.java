@@ -86,6 +86,7 @@ public final class NumberUtil {
      * @param value 原值
      * @return BigDecimal
      */
+    @Contract(pure = true)
     private static @NotNull BigDecimal toBigDecimal(long value) {
         return BigDecimal.valueOf(value);
     }

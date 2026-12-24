@@ -125,7 +125,7 @@ public final class AesUtil {
      * @param source 待加密的内容
      * @return {@code Base64} 编码的密文
      */
-    public final String encrypt(String source) {
+    public String encrypt(String source) {
         if (Objects.isNull(source)) {
             throw new ServiceException("加密内容不能为null");
         }
@@ -146,7 +146,7 @@ public final class AesUtil {
      * @return 解密后的内容
      */
     @Contract("_ -> new")
-    public final @NotNull String decrypt(String content) {
+    public @NotNull String decrypt(String content) {
         if (Objects.isNull(content)) {
             throw new ServiceException("解密内容不能为null");
         }

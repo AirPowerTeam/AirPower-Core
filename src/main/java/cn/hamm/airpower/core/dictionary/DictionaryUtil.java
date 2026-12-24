@@ -4,7 +4,6 @@ import cn.hamm.airpower.core.StringUtil;
 import cn.hamm.airpower.core.exception.ServiceException;
 import cn.hamm.airpower.core.reflect.IFunction;
 import cn.hamm.airpower.core.reflect.ReflectUtil;
-import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
@@ -16,7 +15,6 @@ import java.util.function.Function;
  *
  * @author Hamm.cn
  */
-@Slf4j
 public final class DictionaryUtil {
     /**
      * 禁止外部实例化

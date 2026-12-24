@@ -1,6 +1,7 @@
 package cn.hamm.airpower.core;
 
 import cn.hamm.airpower.core.http.HttpConstant;
+import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.MDC;
 
@@ -14,6 +15,7 @@ import java.util.UUID;
  */
 public final class TraceUtil {
 
+    @Contract(pure = true)
     private TraceUtil() {
     }
 
